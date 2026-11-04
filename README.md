@@ -559,9 +559,9 @@ Built by developers, for developers — when you reach out, you talk to the engi
 
 [![Contact Us on WhatsApp about AliExpress Scraper](https://raw.githubusercontent.com/omkarcloud/assets/master/images/whatsapp-us.png)](https://www.omkar.cloud/l/aliexpress-scraper-github-whatsapp)
 
-Email: [happy.to.help@omkar.cloud](https://www.omkar.cloud/l/aliexpress-scraper-github-email)
+Email: [happy.to.help@omkar.cloud](mailto:happy.to.help@omkar.cloud?subject=AliExpress%20Scraper%20API%20Question)
 
-[![Email Us about AliExpress Scraper](https://raw.githubusercontent.com/omkarcloud/assets/master/images/ask-on-email.png)](https://www.omkar.cloud/l/aliexpress-scraper-github-email)
+[![Email Us about AliExpress Scraper](https://raw.githubusercontent.com/omkarcloud/assets/master/images/ask-on-email.png)](mailto:happy.to.help@omkar.cloud?subject=AliExpress%20Scraper%20API%20Question)
 
 ## Love It? Rate It! ⭐
 

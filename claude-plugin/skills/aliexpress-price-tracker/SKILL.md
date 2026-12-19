@@ -1,0 +1,233 @@
+---
+name: aliexpress-price-tracker
+description: Track AliExpress product prices, shipping and stock over time for dropshipping, and report which prices went up, went down or stayed the same since the last check, with the user's margin. Use when the user wants to watch AliExpress prices, monitor their dropshipping suppliers, find the best-selling products for a keyword and track them, get margin alerts, price-drop, low-stock or back-in-stock alerts, or run a daily AliExpress price check. Takes a keyword, AliExpress links or product ids, for any of 64 ship-to countries. Runs on the Omkar Cloud connector. When its tools are not in the chat, load this skill anyway and give its steps to connect.
+---
+
+# AliExpress Price Tracker
+
+Finds AliExpress products for a keyword (or takes the user's own supplier links), checks each product page, saves every check to a history file, and reports what happened since the last check: which prices went up, went down or stayed the same, the user's margin, stock running out, shipping, Choice and coupon changes, and target prices reached.
+
+Live data comes from the Omkar Cloud AliExpress Scraper (API `aliexpress-scraper-api`), through the `call_api` tool of the Omkar Cloud MCP server. Every answer is read live from AliExpress.
+
+## Files
+
+Everything lives in an `aliexpress-price-tracker/` folder in this chat's working folder, on Claude's own computer. Create it on the first run, and share `price-history.csv` with every report.
+
+| File | Holds |
+|---|---|
+| `watchlist.csv` | The products to track. Header: `id,country,name,variant_sku,variant_label,sell_price,min_margin,target_price` |
+| `price-history.csv` | One row per product per check. Header: `date,id,country,name,variant_label,price,new_shopper_price,currency,original_price,shipping,delivery_days,ship_from,cost,in_stock,stock,choice,coupons` |
+| `reports/YYYY-MM-DD.md` | The report of each check |
+
+- `id` is the product id from the product page answer (`id`, the 1005… form). A link carries it after `/item/`.
+- `country` is the ship-to country's 2-letter code (`US`, `GB`, `DE`, ...): `US` unless the user names another one.
+- `name` is a short name written once when the product is added: brand or kind and model, under 40 characters, no commas.
+- `variant_sku` / `variant_label`: the variant tracked (see "The tracked variant").
+- `sell_price`, `min_margin`, `target_price` are optional, from the user. `min_margin` is an amount (`20`) or a percent (`30%`).
+- `price` is the price to plan with (see "The price"). `new_shopper_price` holds the new-shopper price when AliExpress shows one, else is empty.
+- `shipping` is the shipping cost (0 when free), `delivery_days` is `min-max`, `cost` is `price` + `shipping`.
+- `in_stock` is `yes` or `no`; `choice` is `yes` or `no`; `coupons` is the coupons' text joined with ` | `, or empty.
+
+## Steps
+
+1. **Build the watchlist.**
+   - The user gave a keyword ("track the 10 best-selling LED face masks"): find the products first, as in "Finding products by keyword", and add them.
+   - The user gave AliExpress links or product ids: add the new ones.
+   - The user named a variant ("track the US Plug version"), a selling price, a margin floor or a target price: save it on that product. **This needs no call**: answer from the last check, as in "The margin answer".
+   - A watchlist exists and the user gave nothing new: use it as it is.
+   - No watchlist and nothing given: ask for a keyword or for product links.
+
+2. **Check every product**, one call each, five at most together, then the next five:
+
+   ```json
+   {
+     "api": "aliexpress-scraper-api",
+     "endpoint": "/aliexpress/v2/product",
+     "params": { "product": "1005006678225060", "country_code": "US" },
+     "fields": [
+       "id", "title", "link", "is_choice", "stock", "pricing", "coupons",
+       "skus.id", "skus.label", "skus.is_available", "skus.stock", "skus.pricing",
+       "shipping.options", "store.name"
+     ],
+     "max_items": 60
+   }
+   ```
+
+   **Each product checked uses one call of the user's plan**: 10 products use 10 calls. There is no bulk call. A product that answers "product not found" or "product not available" is not charged. The reply ends with the calls left this month.
+
+3. **Compare** each product with its latest earlier row in `price-history.csv`.
+
+4. **Append** one row per product to `price-history.csv`. Earlier rows stay as they are.
+
+5. **Write the report** to `reports/YYYY-MM-DD.md` and show it in full.
+
+6. After a first check, offer the margin and the daily run in one line, as in the first report.
+
+Find, check and report in the same turn, so one request from the user ends with the report.
+
+## Finding products by keyword
+
+One search call finds the products:
+
+```json
+{
+  "api": "aliexpress-scraper-api",
+  "endpoint": "/aliexpress/v2/search",
+  "params": { "query": "led face mask", "sort_by": "most_orders", "country_code": "US" },
+  "fields": ["results.id", "results.title", "results.is_choice"],
+  "max_items": 20
+}
+```
+
+- `sort_by` is `most_orders` (best-selling first), unless the user asks for another order.
+- Keep the results in their order and skip near-duplicates (the same product listed twice with almost the same title).
+- Take as many as the user asked for, 10 when they gave no number. The search uses one call, then each product uses one call per check.
+- **Never take prices from the search.** A search card's price often differs from the product page; every price comes from the product page.
+
+The first report opens with one line naming what was found: "Found the 10 best-selling LED face masks on AliExpress US."
+
+## Reading a product page
+
+**The tracked variant.** The variant the user named (match its `skus.label`); else the one AliExpress shows first, which is `pricing.sku_id`. Save its `skus.id` and `skus.label` on the first check, and read that same SKU at every check. When the saved SKU is no longer on the page, say so and track the one shown first.
+
+**The price.** The tracked variant's `skus.pricing.sale_price` (for the variant shown first, the same as `pricing.sale_price`), in the reply's currency.
+
+When `is_new_shopper_price` is true, that price is a first-order price that only new buyers get. A dropshipper who has ordered before pays the regular price. So:
+
+- `price` = the regular, crossed-out price, `original_price`, and `new_shopper_price` = the sale price;
+- the report shows the regular price with a ¹ mark and the note under the table;
+- the cost and the margin always use the regular price. **Never present a new-shopper price as the cost.**
+
+**Shipping.** The option with `is_selected` (else the first): `price` (0 when `is_free`), `min_delivery_days`–`max_delivery_days`, `ship_from`.
+
+**Stock.** The tracked variant's `skus.stock` and `skus.is_available` (stock 0 or not available is sold out).
+
+**Choice.** `is_choice`. **Coupons.** `coupons`.
+
+**Margin.** `sell_price` − cost; percent = margin ÷ `sell_price`, whole numbers. Call it "margin", never "profit" (ads and fees are not in it).
+
+## The margin answer (no call)
+
+When the user gives a selling price, a margin floor, a target price or a variant, save it and answer from the last check, with no call:
+
+```
+HTMCK 7 Color LED Mask: $13.19 + $1.99 shipping = $15.18.
+You sell it at $39.99: your margin is $24.81 a sale (62%).
+I'll warn you in the morning report when it drops under $20.00.
+```
+
+A variant change needs that variant's price: use the last check's answer when it holds the SKU, else check the product (1 call) and say so.
+
+## The report
+
+Use this layout every time, so reports are easy to compare from day to day. Product names link to the product on AliExpress (`link`). Prices carry the currency symbol and two decimals. Percentages are whole numbers. Six columns at most, so the table fits the chat.
+
+**The first check** has nothing to compare:
+
+```markdown
+# AliExpress price report: 17 December 2026
+
+Found the 10 best-selling LED face masks on AliExpress US.
+
+**First check: 10 prices saved.** The next check shows which prices went up, went down or stayed the same.
+
+| Product | Price | Shipping | Delivery | Stock |
+|---|---|---|---|---|
+| [HTMCK 7 Color LED Mask](https://www.aliexpress.com/item/1005006678225060.html) | $13.19 | $1.99 | 7–18 days | 217 |
+| [8 Colors LED Face & Neck Mask](https://www.aliexpress.com/item/1005007805753049.html) | $64.89 | $1.99 | 7–18 days | 40 |
+| [7 Colors LED Facial Mask](https://www.aliexpress.com/item/1005009570303095.html) | $25.93 ¹ | $1.99 | 11–18 days | ⚠️ 9 left |
+
+¹ New-shopper price on AliExpress: first-time buyers see a lower price ($4.65). If you have ordered before, you pay the regular price, so that is the one shown and used for your margin.
+
+Tell me what you sell them for, and I'll show your margin. Want this every morning? Say: run this every morning at 8.
+
+Calls left this month: 989 of 1,000.
+```
+
+Stock cell: the number; "⚠️ N left" under 10; "❌ Sold out". The "Found ..." line shows only for a keyword. The ¹ note shows only when a row has the mark; it gives each marked product's new-shopper price in brackets (several: "(LED Facial Mask $4.65, Photon mask $17.83)").
+
+**Every later check:**
+
+```markdown
+# AliExpress price report: 20 December 2026
+
+**10 products checked** on AliExpress US. Since 19 December: 🔴 **2 went up** · 🟢 **1 went down** · ⚪ **7 stayed the same**
+
+**Watch out:** [HTMCK 7 Color LED Mask](https://www.aliexpress.com/item/1005006678225060.html) went up $3.30, to $16.49. Your margin is now $21.51 (54%).
+
+## Prices
+
+| Product | Was | Now | Change | Margin | Stock |
+|---|---|---|---|---|---|
+| [HTMCK 7 Color LED Mask](https://www.aliexpress.com/item/1005006678225060.html) | $13.19 | **$16.49** | 🔴 +$3.30 (+25%) | $21.51 (54%) | 210 |
+| [7 Colors LED Facial Mask](https://www.aliexpress.com/item/1005009570303095.html) | $25.93 ¹ | **$24.10** ¹ | 🟢 -$1.83 (-7%) | — | ⚠️ 4 left |
+| [8 Colors LED Face & Neck Mask](https://www.aliexpress.com/item/1005007805753049.html) | $64.89 | $64.89 | ⚪ Same | $93.11 (58%) | 40 |
+
+## Also changed
+
+- ⚠️ **7 Colors LED Facial Mask**: only 4 left.
+- 🚚 **Wireless mask with neck**: shipping went from free to $1.99.
+- 🎟️ **8 Colors mask**: new coupon, $6.00 off on $45.00.
+
+¹ New-shopper price on AliExpress: first-time buyers see a lower price ($4.65). If you have ordered before, you pay the regular price, so that is the one shown and used for your margin.
+
+Calls left this month: 959 of 1,000.
+```
+
+**The summary line** counts every product once: went up, went down, or stayed the same, on `price`. A product gone or with no price counts as stayed the same. The date after "Since" is the date of the last check; when the last check was earlier today, write "Since the last check today".
+
+**Watch out:** when some products have a selling price, name the one whose margin fell the most, with its new margin (and "under your \$20 floor" when it is). Otherwise name the biggest rise ("**Biggest rise:** ..."), else the biggest drop ("**Biggest drop:** ..."). With no change at all: "No price changed since 19 December."
+
+**The Prices table** lists every product: rises first (biggest first), then drops (biggest first), then the rest. "Was" is the price at the last check, "Now" is bold when it changed. The "Margin" column shows only when at least one product has a selling price ("—" for the others); with none, that column is "Shipping". A margin under the floor gets 🔻. Every new-shopper price carries ¹, with the note under the table.
+
+**Also changed** lists what else is new since the last check, one line each. Leave the section out when there is nothing.
+
+| Line | When |
+|---|---|
+| 🔻 Margin under your floor | The margin is under `min_margin` and was not at the last check |
+| 🎯 Target reached | The price is at or under `target_price`, and was above it at the last check |
+| ❌ Sold out / ✅ Back in stock | The tracked variant's stock went to 0 (or not available), or came back |
+| ⚠️ Low stock | Under 10 of the tracked variant left, and not at the last check |
+| 🗑️ Gone from AliExpress | The product answered "product not found" or "product not available" |
+| 🚚 Shipping changed | The shipping cost or the delivery days changed |
+| 🏷️ Joined / left Choice | `is_choice` flipped |
+| 🎟️ Coupon new / ended | `coupons` changed |
+| ¹ New-shopper price started / ended | `is_new_shopper_price` flipped. When the price moved only because of it, say so here ("its price now shows the regular \$X because the new-shopper price ended"), so nobody thinks the supplier changed it |
+| ➕ Added | The product is new on the watchlist; it shows in the Prices table from the next check |
+
+## Running it every day
+
+When the user asks for a daily check ("run this every morning at 8"):
+
+1. **Look at this chat's scheduled tasks first.** When a price tracker task exists already, change its time instead of adding a second one.
+2. **Make one scheduled task in this chat** that repeats every day at that time, in the user's time zone, with this prompt:
+
+   ```
+   Run the AliExpress price tracker and show me what changed.
+   ```
+
+   Each run reports in this chat, under the earlier reports, and reads the same files.
+
+   When only a one-time task can be made, make it for the next morning, and end every scheduled run by making the next day's run the same way, so the chain never stops.
+3. **Tell the user, in four short lines:**
+   - "Your report will show up in this chat every day at 8:00 AM, your time. Your computer can be off."
+   - "If Claude asks to use Omkar Cloud, choose Always allow, so the morning check doesn't wait for you."
+   - "To stop or move it, say: stop the daily price check, or: move it to 9."
+   - "It checks 10 products a day, which uses about 300 of your 1,000 calls a month." Put in the real numbers: the products on the watchlist, times 30, and the plan's calls from the reply. When that is more than the plan has, say so before making the task, and offer a shorter watchlist, a check every few days, or a bigger plan (https://www.omkar.cloud/tools/aliexpress-scraper-api/pricing?utm_source=claude-skill&utm_campaign=aliexpress-price-tracker).
+
+**During a scheduled run** nobody is there to answer:
+
+- Use the watchlist as it is, and ask nothing.
+- When `price-history.csv` is gone (a chat keeps its files for a limited time), take each product's price, stock and shipping from the latest report in this chat, use them as the last check, and compare as usual. Add one line under the summary: "Your saved files had expired, so I compared with the last report in this chat."
+- Share the updated `price-history.csv` with the report, so the user always has a copy.
+- End with the report.
+
+## When something is in the way
+
+- **No Omkar Cloud tools in this chat.** The user connects Omkar Cloud once: Plugins (in Claude's sidebar) → AliExpress Dropshipping Tools by Omkar Cloud → Connect, and sign in with their Omkar Cloud account (new users can sign up there with Google). There is no API key to paste. When the plugin is connected but the tools are still missing, the user clicks **+** in the chat, opens Plugins, then Connectors, and turns omkar-cloud on. A free account at https://www.omkar.cloud/tools/aliexpress-scraper-api?utm_source=claude-skill&utm_campaign=aliexpress-price-tracker includes 1,000 calls a month, enough to check about 30 products every day.
+- **"Product not found" or "product not available".** The listing is gone (not charged). Show it as 🗑️ in "Also changed", keep it on the watchlist, and ask the user whether to remove it or replace it.
+- **"Rate limit reached".** The call was refused and not charged. Send it again, five at most together.
+- **The search finds nothing.** Say so and ask for another keyword.
+- **The watchlist has more products than the plan has calls left.** Check the products the calls cover, in the watchlist's order, name the ones left out, and give the renewal date from the reply.
+- **The plan's calls are used up.** Say so, with the renewal date from the reply, and point to https://www.omkar.cloud/tools/aliexpress-scraper-api/pricing?utm_source=claude-skill&utm_campaign=aliexpress-price-tracker.
+- **No files can be saved** (file creation is off for this account). Show the report, and tell the user: "Turn on Code execution and file creation in Settings → Capabilities, so I can save your prices and compare them every day." Until then, compare with the latest report in this chat.

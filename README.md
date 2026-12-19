@@ -127,6 +127,11 @@ Real-time AliExpress product search with sorting and filters. Returns 60 product
 | `savings` | No | `false` | Only products with savings/discount deals. |
 | `four_star_and_up` | No | `false` | Only products rated 4 stars and above. |
 | `choice` | No | `false` | Only AliExpress Choice products. |
+| `rules` | No | — | Your own thresholds for the `summary` verdict, as `name:number` pairs, e.g. `top_10_sold:50000,price_from:10`. Names: `top_10_sold`, `rising_sold`, `rising_listings`, `rising_months`, `sellers_sold`, `max_sellers`, `price_from`, `price_to`, `rating`. |
+
+Each result has `is_choice`, `tags` and `pricing` with `original_price`, `sku_id` and `is_new_shopper_price` (true when the price is a first-order price for new shoppers). `country_code=US` is always priced in USD.
+
+Every answer also has a `summary` of the page (made for page 1 sorted by `most_orders`): `top_10` (total sold, median / min / max price, median rating, the ten listings), `rising` (recent listings that already sell), `checks` (demand, rising, room, price, quality: `passed`, `value`, `needs`), `verdict` (`worth_testing`, `maybe` or `skip`), `fails` (one line per failed check), `note` and the `rules` used.
 
 <details>
 <summary>Sample Response (click to expand)</summary>
@@ -164,7 +169,8 @@ Real-time AliExpress product search with sorting and filters. Returns 60 product
         "discount_percent": 81,
         "currency": "USD",
         "tax_rate": 0.0,
-        "sku_id": "12000055944024788"
+        "sku_id": "12000055944024788",
+        "is_new_shopper_price": true
       },
       "tags": [
         "New shoppers save $15.52",
@@ -178,7 +184,24 @@ Real-time AliExpress product search with sorting and filters. Returns 60 product
       ],
       "listed_date": "2026-01-07"
     }
-  ]
+  ],
+  "summary": {
+    "listings_read": 60,
+    "top_10": {"sold": 16748, "median_price": 19.06, "median_rating": 4.7, "min_price": 5.25, "max_price": 55.21, "new_shopper_prices": 7, "choice": 8, "listings": ["…"]},
+    "rising": {"count": 3, "since": "2025-12-19", "listings": ["…"]},
+    "sellers_with_sales": 32,
+    "checks": {
+      "demand": {"passed": false, "value": 16748, "needs": "20,000 or more sold in the top 10"},
+      "rising": {"passed": true, "value": 3, "needs": "3 or more listings from the last 12 months with 1,000+ sold"},
+      "room": {"passed": true, "value": 32, "needs": "fewer than 40 of the 60 listings with 100+ sold"},
+      "price": {"passed": true, "value": 19.06, "needs": "a typical price of 3 or more USD"},
+      "quality": {"passed": true, "value": 4.7, "needs": "a typical rating of 4.7 or more"}
+    },
+    "verdict": "skip",
+    "fails": ["Demand (16,748 sold in the top 10, needs 20,000)"],
+    "note": null,
+    "rules": {"top_10_sold": 20000, "rising_sold": 1000, "rising_listings": 3, "rising_months": 12, "sellers_sold": 100, "max_sellers": 40, "price_from": 3, "price_to": null, "rating": 4.7}
+  }
 }
 `````
 
@@ -201,7 +224,7 @@ Real-time full product details. `product` accepts a product URL or a numeric ID 
 | `product` | Yes | — | Product URL or numeric product ID. |
 | `country_code` | No | `US` | Ship-to country — prices (including per-SKU) come back in its currency. |
 
-Returns the product's pricing with discount, every SKU variant with its own stock and pricing, `sku_properties`, images, video, specifications, rating/reviews/orders/wishlist counts, per-option shipping estimates, and store info.
+Returns the product's pricing with discount (with the selected `sku_id` and `is_new_shopper_price`), the `is_choice` flag, every SKU variant with its own stock and pricing, `sku_properties`, images, video, specifications, rating/reviews/orders/wishlist counts, per-option shipping estimates, and store info.
 
 <details>
 <summary>Sample Response (click to expand)</summary>
@@ -227,11 +250,14 @@ Returns the product's pricing with discount, every SKU variant with its own stoc
   "wishlist_count": 3628,
   "stock": 1004,
   "max_per_buyer": 1,
+  "is_choice": true,
   "pricing": {
     "sale_price": 1.09,
     "original_price": 4.37,
     "discount_percent": 75,
-    "currency": "USD"
+    "currency": "USD",
+    "is_new_shopper_price": true,
+    "sku_id": "12000050070190061"
   },
   "coupons": [],
   "category": {
@@ -530,7 +556,7 @@ Yes. Pass `country_code` — 64 ship-to countries are supported (`GB`, `DE`, `FR
 
 ### How fresh is the data?
 
-Data is scraped from AliExpress in real time. Every API call fetches live data — not cached or stale results. Prices, stock, ratings, and order counts reflect what's on AliExpress right now.
+Data is scraped from AliExpress in real time. Every API call fetches live data: never cached, always live. Prices, stock, ratings, and order counts reflect what's on AliExpress right now.
 
 ### Can I get a product's reviews and Q&A?
 

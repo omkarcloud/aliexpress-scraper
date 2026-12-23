@@ -14,8 +14,8 @@ Find me a product to dropship from AliExpress in pet supplies.
 Name a niche or your own product ideas. Claude works in three passes:
 
 1. **Wide.** It reads about 240 best sellers in the niche and picks ten product ideas.
-2. **Screen.** For each idea it reads page one of AliExpress (60 listings) and runs five checks: enough buyers, still rising, not every seller has it yet, a price that leaves room, and buyers who like it. Before it starts, Claude asks which numbers to judge by (recommended, stricter, looser, or your own). You can also set them in your message: "price from 10 dollars, at least 50,000 sold".
-3. **Deep.** The three best ideas: the product page of the listing to start with (price, shipping, delivery days, store) and its 1, 2 and 3 star reviews, grouped into what buyers complain about.
+2. **Screen.** For each idea it reads page one of AliExpress (60 listings) and runs five checks: enough buyers, still rising, not every seller has it yet, a price that leaves room, and buyers who like it. Ads and packs on page one are marked, so a pack of 26 is not read as a single item. Before it starts, Claude asks which numbers to judge by (recommended, stricter, looser, or your own). You can also set them in your message: "price from 10 dollars, at least 50,000 sold".
+3. **Deep.** The three best ideas: the product page of the listing to start with (price, bulk price, shipping, how fast orders really arrive, returns, store) and its 1, 2 and 3 star reviews with the buyers' follow-ups, grouped into what buyers complain about.
 
 You get a ranked table with a worth testing, maybe or skip verdict for all ten ideas, a best pick with the listings you are up against, your cost per unit delivered and the price to sell at, and two runners-up.
 
@@ -56,7 +56,7 @@ Say to Claude:
 - `I sell the HTMCK mask at 39.99. Warn me when my margin drops under 20 dollars.`
 - `Run this every morning at 8.`
 
-Works for 64 ship-to countries (US, UK, Germany, France, Brazil, ...), in each country's currency.
+Works for 64 ship-to countries (US, UK, Germany, France, Brazil, ...), in each country's currency, or in the one you ask for ("ship to the US, prices in euros").
 
 ## Pricing
 

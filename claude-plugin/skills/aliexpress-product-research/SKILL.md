@@ -41,6 +41,8 @@ Once the user has answered the question, find, check and report in the same turn
 
 The ship-to country is `US` unless the user names another one ("ship to the UK" is `GB`, "Germany" is `DE`). Pass it as `country_code` on every call. Prices come back in that country's currency.
 
+When the user wants the prices in another currency than the ship-to country's ("ship to the US, prices in euros", "show it in pounds"), also pass `currency` (`EUR`, `GBP`, ...) on every search and product call. Every price, the typical price and the price rules (`price_from`, `price_to`) are then in that currency: write prices with its symbol, and name it in the report's title ("ships to the US, prices in EUR").
+
 ## Asking which numbers
 
 Before the first call, ask one question: which numbers the five checks should use. Ask it with the chat's question tool when there is one, so the options show as buttons to click; otherwise write the question with the options as a short numbered list, and wait for the answer.
@@ -110,7 +112,7 @@ Stricter and Looser change these as said in "Asking which numbers". Outside the 
   "api": "aliexpress-scraper-api",
   "endpoint": "/aliexpress/v2/search",
   "params": { "query": "pet supplies", "sort_by": "most_orders", "country_code": "US" },
-  "fields": ["results.id", "results.title", "results.orders_count", "results.rating", "results.pricing.sale_price", "results.listed_date"],
+  "fields": ["results.id", "results.title", "results.orders_count", "results.rating", "results.pricing.sale_price", "results.listed_date", "results.is_sponsored"],
   "max_items": 60
 }
 ```
@@ -120,6 +122,7 @@ Pick **ten ideas** from what comes back:
 - An idea is a **type of product**, written as the 2 to 4 words a shopper types into AliExpress: "hanging door cat toy", "no-pull dog harness". Brand names stay out of it.
 - Favour types that show up in several listings added in the last 12 months (`listed_date`) that already sell: shoppers want it and it is still taking off.
 - Favour types a dropshipper can sell from one ad: simple, small, light, sold all year.
+- Leave the ads out when you look for types: a listing with `is_sponsored: true` paid for its place on the list.
 - Pass over food, medicine, supplements, cosmetics (unless that is the niche), licensed characters, brand-name products, anything like a weapon, liquids, and batteries sold alone.
 - Keep the ten different from each other, and take at least two from each sub-niche list.
 
@@ -127,7 +130,7 @@ Count the **products read**: the items the four searches returned, added up (fou
 
 ## Screening an idea
 
-One search per idea, sorted by most sold, asking only for the summary:
+One search per idea, sorted by most sold, asking for the summary and a few fields of the first ten listings:
 
 ```json
 {
@@ -142,7 +145,10 @@ One search per idea, sorted by most sold, asking only for the summary:
   "fields": [
     "currency",
     "summary.verdict", "summary.fails", "summary.note", "summary.listings_read",
-    "summary.top_10", "summary.rising", "summary.sellers_with_sales", "summary.rules"
+    "summary.top_10", "summary.rising", "summary.sellers_with_sales", "summary.rules",
+    "results.id", "results.is_sponsored", "results.reviews_count",
+    "results.pricing.pieces_count", "results.pricing.price_per_piece",
+    "results.ship_from", "results.is_local_shipping", "results.min_delivery_days", "results.max_delivery_days"
   ],
   "max_items": 10
 }
@@ -165,6 +171,15 @@ Leave `rules` out when the set has nothing to send. What the summary holds:
 | `listings_read` | Listings on page one (up to 60) |
 | `rules` | The numbers the idea was judged by, yours and the API's own |
 | `note` | Set when the page cannot be judged in full (too few listings, or cards with no sold count) |
+
+`results` holds the first ten listings of the page, the same ten as `top_10.listings`, in the same order: match them by `id`. They add what the summary does not say:
+
+| Field | What it is |
+|---|---|
+| `is_sponsored` | True for an ad: the listing paid for its place in the top 10 |
+| `pricing.pieces_count`, `pricing.price_per_piece` | Set on a pack: the listing's price buys `pieces_count` pieces, at `price_per_piece` each. A pack of 26 at \$7.64 is \$0.29 a piece, not a \$7.64 product |
+| `reviews_count` | How many reviews stand behind the listing's rating |
+| `ship_from`, `is_local_shipping`, `min_delivery_days`, `max_delivery_days` | Where the listing ships from (a country code), whether that is inside the ship-to country, and the delivery days AliExpress shows on the card. Empty on some cards |
 
 **The five checks** behind the verdict:
 
@@ -189,6 +204,9 @@ All five pass: 🟢. Four pass, Demand among them: 🟡. Anything else: 🔴.
 | ⚠️ Rules apply | Food, cosmetics, kids' products, pet food or medicine |
 | ⚠️ Mixed page | Fewer than 6 of the top 10 titles are this kind of product: the numbers belong partly to other products |
 | ⚠️ New-shopper prices | 6 or more of the top 10 show a new-shopper price (`top_10.new_shopper_prices`) |
+| ⚠️ Packs | 5 or more of the top 10 are packs (`pricing.pieces_count` set): the typical price is the price of a pack, not of one piece |
+| ⚠️ Ads on top | 3 or more of the top 10 are ads (`is_sponsored`): part of the top 10 paid for its place |
+| ⚠️ Local stock | 5 or more of the top 10 ship from inside the ship-to country (`is_local_shipping`): buyers get it in days, so a listing that ships from abroad starts behind |
 | ⚠️ Low ticket | Finalists only: 3 times the delivered cost (see "Your numbers") is under \$15 |
 | ⚠️ Slow shipping | Finalists only: the listing to start with takes more than 20 days |
 
@@ -204,7 +222,7 @@ An idea with ⚠️ Seasonal or ⚠️ Mixed page goes after the others with its
 
 ## Checking a finalist
 
-**The listing to start with** is picked from the finalist's `top_10.listings` alone: the one with the most sold among those rated 4.7 or more whose `price` is inside the run's price range (else the one with the most sold rated 4.7 or more, else the one with the most sold). Open one product page per finalist, never a second one to compare: the run stays at 26 calls. Four calls on it, all with its `id` (both id forms work) and the same `country_code`:
+**The listing to start with** is picked from the finalist's `top_10.listings` alone: the one with the most sold among those rated 4.7 or more whose `price` is inside the run's price range (else the one with the most sold rated 4.7 or more, else the one with the most sold). A rating with fewer than 10 reviews behind it (the row's `reviews_count`) does not count as 4.7 or more. Open one product page per finalist, never a second one to compare: the run stays at 26 calls. Four calls on it, all with its `id` (both id forms work) and the same `country_code`:
 
 ```json
 {
@@ -212,9 +230,10 @@ An idea with ⚠️ Seasonal or ⚠️ Mixed page goes after the others with its
   "endpoint": "/aliexpress/v2/product",
   "params": { "product": "3256807449315580", "country_code": "US" },
   "fields": [
-    "id", "title", "link", "rating", "reviews_count", "orders_count", "orders_label", "is_choice",
-    "pricing", "shipping.options", "store.name", "store.country", "store.opened_date",
-    "store.positive_rate_percent", "store.followers_count"
+    "id", "title", "link", "rating", "reviews_count", "orders_count", "total_orders_count", "orders_label",
+    "is_choice", "is_in_stock", "pricing", "shipping.options", "return_policy",
+    "store.name", "store.country", "store.opened_date", "store.positive_rate_percent",
+    "store.followers_count", "store.orders_180_days_count"
   ]
 }
 ```
@@ -224,7 +243,7 @@ An idea with ⚠️ Seasonal or ⚠️ Mixed page goes after the others with its
   "api": "aliexpress-scraper-api",
   "endpoint": "/aliexpress/v2/reviews",
   "params": { "product": "3256807449315580", "filter": "1", "country_code": "US" },
-  "fields": ["statistics", "results.rating", "results.text", "results.translated_text", "results.country"]
+  "fields": ["statistics", "results.rating", "results.text", "results.translated_text", "results.country", "results.additional_feedback", "results.additional_feedback_translated"]
 }
 ```
 
@@ -233,11 +252,21 @@ The second and third reviews calls are the same with `"filter": "2"` and `"filte
 From the product page:
 
 - **Price:** `pricing.sale_price`. When `pricing.is_new_shopper_price` is true, that price is for first-time buyers only: show the regular price, `pricing.original_price`, as the price and mark it "(new shoppers see \$X)". Never use a new-shopper price as the cost.
-- **Shipping:** the option with `is_selected` (else the cheapest): its `price` (0 when `is_free`), `ship_from`, `min_delivery_days`–`max_delivery_days`.
-- **Shared listing:** an `orders_label` like "This seller: 45 sales | Total sales: 10,000+" means several sellers sell this product; say so.
-- **Store:** `store.name`, its country and the month it opened.
+- **Bulk price:** when `pricing.bulk_prices` is not empty, its first step (`min_quantity`, `price`): what one unit costs when the user buys a few at once.
+- **Pack:** when the listing's search row has a `pieces_count`, its price buys that many pieces. Say so, and give the price of one piece.
+- **Shipping:** the option with `is_selected` (else the cheapest): its `price` (0 when `is_free`), `ship_from`, `min_delivery_days`–`max_delivery_days`, and its `arrival_summary` when it has one ("85.5% orders arrive in ≤ 15 days"): how fast orders really arrived.
+- **Returns:** `return_policy` ("Free returns within 15 days"), when it has one.
+- **Shared listing:** a `total_orders_count` above `orders_count` means several sellers sell this product: `orders_count` is this seller's sales, `total_orders_count` everyone's. Say so. Both are floors ("10,000+ sold" is 10000).
+- **Sold out:** when `is_in_stock` is false, say "sold out right now" on the listing's line and name the next best seller of the top 10 as the one to look at. No second product page is opened.
+- **Store:** `store.name`, its country, the month it opened, and `store.orders_180_days_count` when it is set (what the store sold in the last 180 days, a floor).
 
-From the reviews: `statistics` holds the star split (`one_star` ... `five_star`, `total_reviews`) and buyer tags (`impressions`; the ones with `is_positive: false` are complaints). Read the texts of the 1, 2 and 3 star pages (the `translated_text` when there is one), group the complaints into themes, count each theme, and quote one short line for each. AliExpress Choice listings often show no 1 or 2 star reviews at all: then the complaints come from the 3 star reviews and the negative tags, and the report says "few complaints", never "no complaints".
+From the reviews, `statistics` holds:
+
+- the star split (`one_star` ... `five_star`, `total_reviews`);
+- the buyer tags (`impressions`, each with a `count`). A tag with `is_positive: false` is a complaint buyers picked. Most products have none: the tags are mostly praise;
+- on some products, `aspects`: how buyers rated one side of the product ("Durability", "User Friendly"), as `values` with a `percent` and a `score` of 1 (good), 0 (in between) or -1 (bad). An aspect whose `score: -1` value has 10 percent or more is a complaint: "Durability: 12% rate it Poor".
+
+Read the texts of the 1, 2 and 3 star pages (the `translated_text` when there is one) and their follow-ups (`additional_feedback`, what the buyer added after using the product for a while; `additional_feedback_translated` when there is one). Group the complaints into themes, count each theme, and quote one short line for each. AliExpress Choice listings often show no 1 or 2 star reviews at all: then the complaints come from the 3 star reviews, the negative tags and the low-rated aspects, and the report says "few complaints", never "no complaints".
 
 ## Checking one idea
 
@@ -295,12 +324,13 @@ Want other numbers? Just say so, for example: "price from 10 dollars, at least 5
 |---|---|---|---|---|---|
 | [Hanging Door Cat Toy, mouse](https://www.aliexpress.com/item/...) | \$3.42 | 12,743 | 4.9 | Mar 2024 | ✅ |
 | [Electric Flying Bird Cat Toy](https://www.aliexpress.com/item/...) | \$9.67 ¹ | 11,761 | 4.8 | Sep 2026 | ✅ |
+| [Cat Teaser Wand Set](https://www.aliexpress.com/item/...) (ad) | \$6.48 for 12 (\$0.54 each) | 4,310 | 4.7 | Jan 2026 | |
 
 ¹ New-shopper price shown on AliExpress (\$1.09 for first-time buyers); the table shows the regular price.
 
 - **New listings selling:** 3 added in the last 12 months. [Electric Flying Bird Cat Toy](https://www.aliexpress.com/item/...) 11,761 sold since 23 Sep 2026; ...
-- **Sellers:** 36 of the 60 listings on page one have 100+ sold.
-- **The listing to start with:** [Hanging Door Cat Toy, mouse](https://www.aliexpress.com/item/...), \$3.42, ships from China in 7–18 days for \$1.49. Sold by Stone's Store (open since March 2024); the listing is shared: 45 sales by this seller, 10,000+ in all.
+- **Sellers:** 36 of the 60 listings on page one have 100+ sold. 2 of the top 10 ship from inside the US, in 6–13 days.
+- **The listing to start with:** [Hanging Door Cat Toy, mouse](https://www.aliexpress.com/item/...), \$3.42, ships from China in 7–18 days for \$1.49 (88% of orders arrive within 15 days). Free returns within 15 days. Sold by Stone's Store (open since March 2024, 20,000+ sold in the last 180 days); the listing is shared: 45 sales by this seller, 10,000+ in all.
 - **Reviews:** 36 of 1,388 are 3 stars, none 1 or 2 stars.
 
 ### Your edge
@@ -314,7 +344,7 @@ Make the one that fixes these, and say so in your first photo and your ad.
 
 ### Your numbers
 
-At \$3.42 plus \$1.49 shipping, each unit costs you **\$4.91** delivered. Sell at 3x: **\$14.73** or more. ⚠️ Low ticket: sell a 3-pack, or a bigger version.
+At \$3.42 plus \$1.49 shipping, each unit costs you **\$4.91** delivered. Sell at 3x: **\$14.73** or more. Buy 5 or more at once and the price drops to \$3.08 each. ⚠️ Low ticket: sell a 3-pack, or a bigger version.
 
 ## 2. cat water fountain 🟡 Maybe
 
@@ -351,11 +381,11 @@ Calls left this month: 974 of 1,000.
 
 **Why each idea got its verdict** has one short line per idea: its `fails` in plain words, or "passes all five checks", followed by its flags.
 
-**The best pick's section** has its `top_10.listings` in page order in the six columns of the example. Names are a few words of the title, under 45 characters. "Price" is `price` (the regular price) with ¹ when `is_new_shopper_price` is true, and the ¹ note under the table. "Listed" is the month and year of `listed_date`. Under the table come the four lines of the example: up to three `rising.listings` with their sold count and listed date; the sellers line; the listing to start with (from the product page); the reviews line (how many of the product page's `reviews_count` are 1, 2 and 3 stars, from `statistics`).
+**The best pick's section** has its `top_10.listings` in page order in the six columns of the example. Names are a few words of the title, under 45 characters. "Price" is `price` (the regular price) with ¹ when `is_new_shopper_price` is true, and the ¹ note under the table; for a pack it reads "\$6.48 for 12 (\$0.54 each)", from the row's `pieces_count` and `price_per_piece`. `price_per_piece` belongs to the price AliExpress shows (`sale_price`): when that is a new-shopper price, or `price_per_piece` is empty, the price of one piece is `price` divided by `pieces_count`. An ad (`is_sponsored`) gets "(ad)" after its name. "Listed" is the month and year of `listed_date`. Under the table come the four lines of the example: up to three `rising.listings` with their sold count and listed date; the sellers line, which also says how many of the top 10 ship from inside the ship-to country (`is_local_shipping`) with their delivery days, when any do; the listing to start with (from the product page: price, shipping with how fast orders really arrived, returns, store, and "sold out right now" when it is); the reviews line (how many of the product page's `reviews_count` are 1, 2 and 3 stars, from `statistics`).
 
-**Your edge** has up to three complaint themes, each with its count ("17 of 41 low reviews") and one quoted line, and the negative buyer tags with their counts.
+**Your edge** has up to three complaint themes, each with its count ("17 of 41 low reviews") and one quoted line, then the negative buyer tags with their counts and the low-rated aspects with their percent, when the product has any.
 
-**Your numbers:** the cost is the listing's price (the regular price when its price is a new-shopper price; then add "AliExpress shows \$X to new shoppers only; your repeat orders pay the regular price, so I used that.") plus its shipping. Three times that is the lowest price to sell at. Add ⚠️ Low ticket when it is under \$15, and ⚠️ Slow shipping when delivery takes more than 20 days.
+**Your numbers:** the cost is the listing's price (the regular price when its price is a new-shopper price; then add "AliExpress shows \$X to new shoppers only; your repeat orders pay the regular price, so I used that.") plus its shipping. Three times that is the lowest price to sell at. When the listing has a bulk price, add its first step in one sentence ("Buy 5 or more at once and the price drops to \$3.08 each."). When the listing is a pack, the cost is the pack's: say how many pieces it holds. Add ⚠️ Low ticket when it is under \$15, and ⚠️ Slow shipping when delivery takes more than 20 days.
 
 **A runner-up's section** is the seven lines of the example.
 

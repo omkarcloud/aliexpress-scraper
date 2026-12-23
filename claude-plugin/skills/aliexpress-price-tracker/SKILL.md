@@ -15,12 +15,13 @@ Everything lives in an `aliexpress-price-tracker/` folder in this chat's working
 
 | File | Holds |
 |---|---|
-| `watchlist.csv` | The products to track. Header: `id,country,name,variant_sku,variant_label,sell_price,min_margin,target_price` |
+| `watchlist.csv` | The products to track. Header: `id,country,name,variant_sku,variant_label,sell_price,min_margin,target_price,currency` |
 | `price-history.csv` | One row per product per check. Header: `date,id,country,name,variant_label,price,new_shopper_price,currency,original_price,shipping,delivery_days,ship_from,cost,in_stock,stock,choice,coupons` |
 | `reports/YYYY-MM-DD.md` | The report of each check |
 
 - `id` is the product id from the product page answer (`id`, the 1005… form). A link carries it after `/item/`.
 - `country` is the ship-to country's 2-letter code (`US`, `GB`, `DE`, ...): `US` unless the user names another one.
+- `currency` is empty for the ship-to country's own currency. When the user asks for another one ("ship to the US, prices in euros"), it holds its code (`EUR`). A watchlist saved without this column has none: read it as empty.
 - `name` is a short name written once when the product is added: brand or kind and model, under 40 characters, no commas.
 - `variant_sku` / `variant_label`: the variant tracked (see "The tracked variant").
 - `sell_price`, `min_margin`, `target_price` are optional, from the user. `min_margin` is an amount (`20`) or a percent (`30%`).
@@ -45,7 +46,7 @@ Everything lives in an `aliexpress-price-tracker/` folder in this chat's working
      "endpoint": "/aliexpress/v2/product",
      "params": { "product": "1005006678225060", "country_code": "US" },
      "fields": [
-       "id", "title", "link", "is_choice", "stock", "pricing", "coupons",
+       "id", "title", "link", "is_choice", "is_in_stock", "stock", "pricing", "coupons",
        "skus.id", "skus.label", "skus.is_available", "skus.stock", "skus.pricing",
        "shipping.options", "store.name"
      ],
@@ -53,9 +54,11 @@ Everything lives in an `aliexpress-price-tracker/` folder in this chat's working
    }
    ```
 
+   When the product's `currency` is set, add it to `params` (`"currency": "EUR"`): every price of the answer, the shipping too, comes back in it.
+
    **Each product checked uses one call of the user's plan**: 10 products use 10 calls. There is no bulk call. A product that answers "product not found" or "product not available" is not charged. The reply ends with the calls left this month.
 
-3. **Compare** each product with its latest earlier row in `price-history.csv`.
+3. **Compare** each product with its latest earlier row in `price-history.csv`. When that row is in another currency than today's, there is nothing to compare: treat today as the product's first check.
 
 4. **Append** one row per product to `price-history.csv`. Earlier rows stay as they are.
 
@@ -74,13 +77,13 @@ One search call finds the products:
   "api": "aliexpress-scraper-api",
   "endpoint": "/aliexpress/v2/search",
   "params": { "query": "led face mask", "sort_by": "most_orders", "country_code": "US" },
-  "fields": ["results.id", "results.title", "results.is_choice"],
+  "fields": ["results.id", "results.title", "results.is_choice", "results.is_sponsored"],
   "max_items": 20
 }
 ```
 
 - `sort_by` is `most_orders` (best-selling first), unless the user asks for another order.
-- Keep the results in their order and skip near-duplicates (the same product listed twice with almost the same title).
+- Keep the results in their order. Skip the ads (`is_sponsored: true`: the listing paid for its place, it is not a best seller) and near-duplicates (the same product listed twice with almost the same title).
 - Take as many as the user asked for, 10 when they gave no number. The search uses one call, then each product uses one call per check.
 - **Never take prices from the search.** A search card's price often differs from the product page; every price comes from the product page.
 
@@ -100,7 +103,9 @@ When `is_new_shopper_price` is true, that price is a first-order price that only
 
 **Shipping.** The option with `is_selected` (else the first): `price` (0 when `is_free`), `min_delivery_days`–`max_delivery_days`, `ship_from`.
 
-**Stock.** The tracked variant's `skus.stock` and `skus.is_available` (stock 0 or not available is sold out).
+**Stock.** The tracked variant's `skus.stock` and `skus.is_available` (stock 0 or not available is sold out). `is_in_stock` false means every variant is sold out.
+
+**Bulk price.** The tracked variant's `skus.pricing.bulk_prices` (for the variant shown first, `pricing.bulk_prices`): the price of one unit when several are bought at once, as steps of `min_quantity` and `price`. Empty on most products. It is not the price to plan with; it shows in the margin answer.
 
 **Choice.** `is_choice`. **Coupons.** `coupons`.
 
@@ -115,6 +120,8 @@ HTMCK 7 Color LED Mask: $13.19 + $1.99 shipping = $15.18.
 You sell it at $39.99: your margin is $24.81 a sale (62%).
 I'll warn you in the morning report when it drops under $20.00.
 ```
+
+When the tracked variant has a bulk price, add one line with its first step: "Order 3 or more at once and it costs $12.53 each."
 
 A variant change needs that variant's price: use the last check's answer when it holds the SKU, else check the product (1 call) and say so.
 

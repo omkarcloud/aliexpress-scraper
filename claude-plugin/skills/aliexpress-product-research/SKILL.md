@@ -234,7 +234,8 @@ An idea with ⚠️ Seasonal or ⚠️ Mixed page goes after the others with its
     "is_choice", "is_in_stock", "pricing", "shipping.options", "return_policy",
     "store.name", "store.country", "store.opened_date", "store.positive_rate_percent",
     "store.followers_count", "store.orders_180_days_count"
-  ]
+  ],
+  "max_items": 100
 }
 ```
 
@@ -243,11 +244,12 @@ An idea with ⚠️ Seasonal or ⚠️ Mixed page goes after the others with its
   "api": "aliexpress-scraper-api",
   "endpoint": "/aliexpress/v2/reviews",
   "params": { "product": "3256807449315580", "filter": "1", "country_code": "US" },
-  "fields": ["statistics", "results.rating", "results.text", "results.translated_text", "results.country", "results.additional_feedback", "results.additional_feedback_translated"]
+  "fields": ["statistics", "results.rating", "results.text", "results.translated_text", "results.country", "results.additional_feedback", "results.additional_feedback_translated"],
+  "max_items": 100
 }
 ```
 
-The second and third reviews calls are the same with `"filter": "2"` and `"filter": "3"`. The three finalists make 12 calls: send them in steps of five.
+The second and third reviews calls are the same with `"filter": "2"` and `"filter": "3"`. `max_items` 100 keeps every shipping option, review and buyer tag in the answer (left out, each list stops at 20). The three finalists make 12 calls: send them in steps of five.
 
 From the product page:
 

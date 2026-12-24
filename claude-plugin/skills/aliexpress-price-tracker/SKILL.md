@@ -47,12 +47,19 @@ Everything lives in an `aliexpress-price-tracker/` folder in this chat's working
      "params": { "product": "1005006678225060", "country_code": "US" },
      "fields": [
        "id", "title", "link", "is_choice", "is_in_stock", "stock", "pricing", "coupons",
-       "skus.id", "skus.label", "skus.is_available", "skus.stock", "skus.pricing",
-       "shipping.options", "store.name"
+       "skus.id", "skus.label", "skus.is_available", "skus.stock",
+       "skus.pricing.sale_price", "skus.pricing.original_price", "skus.pricing.is_new_shopper_price", "skus.pricing.bulk_prices",
+       "shipping.options.price", "shipping.options.is_free", "shipping.options.min_delivery_days",
+       "shipping.options.max_delivery_days", "shipping.options.ship_from", "shipping.options.is_selected",
+       "store.name"
      ],
-     "max_items": 60
+     "max_items": 1000
    }
    ```
+
+   Send `max_items` and `fields` exactly as here. A product can have hundreds of variants: `max_items` 1000 asks for all of them, and the short `fields` keep the answer small enough to hold them.
+
+   **Was the whole variant list read?** Look under the JSON of the reply. A line like `skus: 125 of 300 shown.` means the list was cut: only the first 125 variants are in the answer. No such line means every variant is there.
 
    When the product's `currency` is set, add it to `params` (`"currency": "EUR"`): every price of the answer, the shipping too, comes back in it.
 
@@ -91,7 +98,28 @@ The first report opens with one line naming what was found: "Found the 10 best-s
 
 ## Reading a product page
 
-**The tracked variant.** The variant the user named (match its `skus.label`); else the one AliExpress shows first, which is `pricing.sku_id`. Save its `skus.id` and `skus.label` on the first check, and read that same SKU at every check. When the saved SKU is no longer on the page, say so and track the one shown first.
+**The tracked variant.** The variant the user named (match its `skus.label`); else the one AliExpress shows first, which is `pricing.sku_id`. Save its `skus.id` and `skus.label` on the first check, and read that same SKU at every check: find it by its `skus.id` (labels can be empty or shared by several variants). When the user names a variant and no label matches, list a few variants with their prices and ask which one; when the list was cut (see step 2), say too that only the first 125 of its 300 variants could be read.
+
+A variant is **gone** only when the whole variant list was read (see step 2) and the saved `skus.id` is not in it. Then say so and track the one shown first.
+
+When the list was cut and the saved SKU is not in the part shown, the variant may still be on the page. Never call it gone and never switch to another variant. Check that product once more with the same `params` (its `currency` too, when set) and only the variant fields, which fits about twice as many variants:
+
+```json
+{
+  "api": "aliexpress-scraper-api",
+  "endpoint": "/aliexpress/v2/product",
+  "params": { "product": "1005006678225060", "country_code": "US" },
+  "fields": ["skus.id", "skus.is_available", "skus.stock", "skus.pricing.sale_price", "skus.pricing.original_price", "skus.pricing.is_new_shopper_price"],
+  "max_items": 1000
+}
+```
+
+That is one more call for that product: say so under the report ("1 product has so many variants that it took 2 calls"). Look under this reply's JSON too. With no `skus:` line the whole list was read: a saved SKU that is not in it is gone, as above. When the list was cut again and the saved SKU is still not in the part shown:
+
+- **It is the variant shown first** (the saved SKU is today's `pricing.sku_id`): its price is in `pricing` (`sale_price`, `original_price`, `is_new_shopper_price`, `bulk_prices`), so the product is checked as usual. Only its stock is not known: leave `in_stock` and `stock` empty in the row and write "—" in the Stock cell.
+- **Any other variant:** keep it on the watchlist, add no row to `price-history.csv` for that product today, count it as stayed the same, and write in "Also changed": "❓ **Name**: could not read your variant today (the product has 300 variants, 250 were read)."
+
+A first check reads its variant the same way: a variant shown first that is not in the part shown is saved by its `pricing.sku_id`, with an empty `variant_label`.
 
 **The price.** The tracked variant's `skus.pricing.sale_price` (for the variant shown first, the same as `pricing.sale_price`), in the reply's currency.
 
@@ -181,7 +209,7 @@ Stock cell: the number; "⚠️ N left" under 10; "❌ Sold out". The "Found ...
 Calls left this month: 959 of 1,000.
 ```
 
-**The summary line** counts every product once: went up, went down, or stayed the same, on `price`. A product gone or with no price counts as stayed the same. The date after "Since" is the date of the last check; when the last check was earlier today, write "Since the last check today".
+**The summary line** counts every product once: went up, went down, or stayed the same, on `price`. A product gone, with no price, or whose variant could not be read counts as stayed the same. The date after "Since" is the date of the last check; when the last check was earlier today, write "Since the last check today".
 
 **Watch out:** when some products have a selling price, name the one whose margin fell the most, with its new margin (and "under your \$20 floor" when it is). Otherwise name the biggest rise ("**Biggest rise:** ..."), else the biggest drop ("**Biggest drop:** ..."). With no change at all: "No price changed since 19 December."
 
@@ -196,6 +224,8 @@ Calls left this month: 959 of 1,000.
 | ❌ Sold out / ✅ Back in stock | The tracked variant's stock went to 0 (or not available), or came back |
 | ⚠️ Low stock | Under 10 of the tracked variant left, and not at the last check |
 | 🗑️ Gone from AliExpress | The product answered "product not found" or "product not available" |
+| 🚫 Variant gone | The whole variant list was read and the tracked SKU is not in it; the variant shown first is tracked from now on |
+| ❓ Variant not read | The variant list was cut and the tracked SKU was not in the part shown, even after the second call, and it is not the variant shown first |
 | 🚚 Shipping changed | The shipping cost or the delivery days changed |
 | 🏷️ Joined / left Choice | `is_choice` flipped |
 | 🎟️ Coupon new / ended | `coupons` changed |
@@ -220,7 +250,7 @@ When the user asks for a daily check ("run this every morning at 8"):
    - "Your report will show up in this chat every day at 8:00 AM, your time. Your computer can be off."
    - "If Claude asks to use Omkar Cloud, choose Always allow, so the morning check doesn't wait for you."
    - "To stop or move it, say: stop the daily price check, or: move it to 9."
-   - "It checks 10 products a day, which uses about 300 of your 1,000 calls a month." Put in the real numbers: the products on the watchlist, times 30, and the plan's calls from the reply. When that is more than the plan has, say so before making the task, and offer a shorter watchlist, a check every few days, or a bigger plan (https://www.omkar.cloud/tools/aliexpress-scraper-api/pricing?utm_source=claude-skill&utm_campaign=aliexpress-price-tracker).
+   - "It checks 10 products a day, which uses about 300 of your 1,000 calls a month." Put in the real numbers: the products on the watchlist (one that took 2 calls counts twice), times 30, and the plan's calls from the reply. When that is more than the plan has, say so before making the task, and offer a shorter watchlist, a check every few days, or a bigger plan (https://www.omkar.cloud/tools/aliexpress-scraper-api/pricing?utm_source=claude-skill&utm_campaign=aliexpress-price-tracker).
 
 **During a scheduled run** nobody is there to answer:
 

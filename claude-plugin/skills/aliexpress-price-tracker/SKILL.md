@@ -1,11 +1,11 @@
 ---
 name: aliexpress-price-tracker
-description: Track AliExpress product prices, shipping and stock over time for dropshipping, and report which prices went up, went down or stayed the same since the last check, with the user's margin. Use when the user wants to watch AliExpress prices, monitor their dropshipping suppliers, find the best-selling products for a keyword and track them, get margin alerts, price-drop, low-stock or back-in-stock alerts, or run a daily AliExpress price check. Takes a keyword, AliExpress links or product ids, for any of 64 ship-to countries. Runs on the Omkar Cloud connector. When its tools are not in the chat, load this skill anyway and give its steps to connect.
+description: Track AliExpress product prices, shipping and stock over time for dropshipping, and report which prices went up, went down or stayed the same since the last check, with the user's margin and each product's lowest price so far. Use when the user wants to watch AliExpress prices, monitor their dropshipping suppliers, find the best-selling products for a keyword and track them, get margin alerts, price-drop, low-stock or back-in-stock alerts, or run a daily AliExpress price check. Takes a keyword, AliExpress links or product ids, for any of 64 ship-to countries. Runs on the Omkar Cloud connector. When its tools are missing, load this skill anyway and give its steps to connect.
 ---
 
 # AliExpress Price Tracker
 
-Finds AliExpress products for a keyword (or takes the user's own supplier links), checks each product page, saves every check to a history file, and reports what happened since the last check: which prices went up, went down or stayed the same, the user's margin, stock running out, shipping, Choice and coupon changes, and target prices reached.
+Finds AliExpress products for a keyword (or takes the user's own supplier links), checks each product page, saves every check to a history file, and reports what happened since the last check: which prices went up, went down or stayed the same, the user's margin, the lowest price so far, stock running out, shipping, Choice and coupon changes, and target prices reached.
 
 Live data comes from the Omkar Cloud AliExpress Scraper (API `aliexpress-scraper-api`), through the `call_api` tool of the Omkar Cloud MCP server. Every answer is read live from AliExpress.
 
@@ -20,7 +20,7 @@ Everything lives in an `aliexpress-price-tracker/` folder in this chat's working
 | `reports/YYYY-MM-DD.md` | The report of each check |
 
 - `id` is the product id from the product page answer (`id`, the 1005… form). A link carries it after `/item/`.
-- `country` is the ship-to country's 2-letter code (`US`, `GB`, `DE`, ...): `US` unless the user names another one.
+- `country` is the ship-to country's 2-letter code (`US`, `GB`, `DE`, ...): where the user's customers are. Take the first that applies: the country the user names ("ship to the UK", "for my German store"); the country this chat already works with (a product research run in this chat, a watchlist row); else `US`. It is not asked. When it is `US` only because nothing was said, the first report says so in one line (see "The report").
 - `currency` is empty for the ship-to country's own currency. When the user asks for another one ("ship to the US, prices in euros"), it holds its code (`EUR`). A watchlist saved without this column has none: read it as empty.
 - `name` is a short name written once when the product is added: brand or kind and model, under 40 characters, no commas.
 - `variant_sku` / `variant_label`: the variant tracked (see "The tracked variant").
@@ -38,7 +38,7 @@ Everything lives in an `aliexpress-price-tracker/` folder in this chat's working
    - A watchlist exists and the user gave nothing new: use it as it is.
    - No watchlist and nothing given: ask for a keyword or for product links.
 
-2. **Check every product**, one call each, five at most together, then the next five:
+2. **Check every product**, one call each, ten at most together, then the next ten (the API takes 20 calls a second):
 
    ```json
    {
@@ -89,16 +89,17 @@ One search call finds the products:
 }
 ```
 
-- `sort_by` is `most_orders` (best-selling first), unless the user asks for another order.
+- `sort_by` is `most_orders` (best-selling first), unless the user asks for another order: `best_match`, `price_low_to_high`, `price_high_to_low`.
+- Filters the user states go into `params`: `min_price` and `max_price` (whole numbers, in the reply's currency), `choice`, `free_shipping`, `four_star_and_up`, `local_shipping` (only products that ship from inside the ship-to country) and `ship_from` (a country code, "that ship from the US").
 - Keep the results in their order. Skip the ads (`is_sponsored: true`: the listing paid for its place, it is not a best seller) and near-duplicates (the same product listed twice with almost the same title).
-- Take as many as the user asked for, 10 when they gave no number. The search uses one call, then each product uses one call per check.
+- Take as many as the user asked for, 10 when they gave no number. For more than 10, set `max_items` to twice the number asked for, 60 at most (a page holds 60 listings). The search uses one call, then each product uses one call per check.
 - **Never take prices from the search.** A search card's price often differs from the product page; every price comes from the product page.
 
 The first report opens with one line naming what was found: "Found the 10 best-selling LED face masks on AliExpress US."
 
 ## Reading a product page
 
-**The tracked variant.** The variant the user named (match its `skus.label`); else the one AliExpress shows first, which is `pricing.sku_id`. Save its `skus.id` and `skus.label` on the first check, and read that same SKU at every check: find it by its `skus.id` (labels can be empty or shared by several variants). When the user names a variant and no label matches, list a few variants with their prices and ask which one; when the list was cut (see step 2), say too that only the first 125 of its 300 variants could be read.
+**The tracked variant.** The variant the user named (match its `skus.label`); else the one AliExpress shows first, which is `pricing.sku_id`. One exception on a first check: sellers often put a spare part or an add-on first (a pack of filters on a fountain's listing, a strap on a watch's). When the labels plainly say that the variant shown first is not the product itself, track the cheapest available variant that is, and say so under the first report's table: "² AliExpress shows the pack of 6 filters first (\$5.46); I track the white fountain." When the labels do not tell (no labels, colours only), keep the variant shown first. Save the tracked variant's `skus.id` and `skus.label` on the first check, and read that same SKU at every check: find it by its `skus.id` (labels can be empty or shared by several variants). When the user names a variant and no label matches, list a few variants with their prices and ask which one; when the list was cut (see step 2), say too that only the first 125 of its 300 variants could be read.
 
 A variant is **gone** only when the whole variant list was read (see step 2) and the saved `skus.id` is not in it. Then say so and track the one shown first.
 
@@ -137,6 +138,10 @@ When `is_new_shopper_price` is true, that price is a first-order price that only
 
 **Choice.** `is_choice`. **Coupons.** `coupons`.
 
+**Sale.** `pricing.promotion_ends_at`, when it is set and the tracked variant is the one shown first (`pricing` is that variant's; another variant's sale is not in the answer): the price shown is a sale price until that day. It is not saved; it shows in "Also changed".
+
+**Lowest so far.** The product's lowest `price` over all of its rows in `price-history.csv` that are in today's currency, today's included, with the date it was first seen.
+
 **Margin.** `sell_price` − cost; percent = margin ÷ `sell_price`, whole numbers. Call it "margin", never "profit" (ads and fees are not in it).
 
 ## The margin answer (no call)
@@ -166,20 +171,22 @@ Found the 10 best-selling LED face masks on AliExpress US.
 
 **First check: 10 prices saved.** The next check shows which prices went up, went down or stayed the same.
 
-| Product | Price | Shipping | Delivery | Stock |
-|---|---|---|---|---|
-| [HTMCK 7 Color LED Mask](https://www.aliexpress.com/item/1005006678225060.html) | $13.19 | $1.99 | 7–18 days | 217 |
-| [8 Colors LED Face & Neck Mask](https://www.aliexpress.com/item/1005007805753049.html) | $64.89 | $1.99 | 7–18 days | 40 |
-| [7 Colors LED Facial Mask](https://www.aliexpress.com/item/1005009570303095.html) | $25.93 ¹ | $1.99 | 11–18 days | ⚠️ 9 left |
+| Product | Variant | Price | Shipping | Delivery | Stock |
+|---|---|---|---|---|---|
+| [HTMCK 7 Color LED Mask](https://www.aliexpress.com/item/1005006678225060.html) | White | $13.19 | $1.99 | 7–18 days | 217 |
+| [8 Colors LED Face & Neck Mask](https://www.aliexpress.com/item/1005007805753049.html) | Face + neck, US plug | $64.89 | $1.99 | 7–18 days | 40 |
+| [7 Colors LED Facial Mask](https://www.aliexpress.com/item/1005009570303095.html) | — | $25.93 ¹ | $1.99 | 11–18 days | ⚠️ 9 left |
 
 ¹ New-shopper price on AliExpress: first-time buyers see a lower price ($4.65). If you have ordered before, you pay the regular price, so that is the one shown and used for your margin.
+
+Prices are for shipping to the US. Selling somewhere else? Say: ship to the UK.
 
 Tell me what you sell them for, and I'll show your margin. Want this every morning? Say: run this every morning at 8.
 
 Calls left this month: 989 of 1,000.
 ```
 
-Stock cell: the number; "⚠️ N left" under 10; "❌ Sold out". The "Found ..." line shows only for a keyword. The ¹ note shows only when a row has the mark; it gives each marked product's new-shopper price in brackets (several: "(LED Facial Mask $4.65, Photon mask $17.83)").
+"Variant" is the tracked variant's label, cut to 25 characters; "—" when the product has one variant or the label is empty. It shows the user which variant is tracked, so they can name another ("track the black one"). Stock cell: the number; "⚠️ N left" under 10; "❌ Sold out"; "—" when it could not be read. The "Found ..." line shows only for a keyword. The ¹ note shows only when a row has the mark; it gives each marked product's new-shopper price in brackets (several: "(LED Facial Mask $4.65, Photon mask $17.83)"). The "Prices are for shipping to ..." line shows only when the country is `US` because nothing was said.
 
 **Every later check:**
 
@@ -189,6 +196,8 @@ Stock cell: the number; "⚠️ N left" under 10; "❌ Sold out". The "Found ...
 **10 products checked** on AliExpress US. Since 19 December: 🔴 **2 went up** · 🟢 **1 went down** · ⚪ **7 stayed the same**
 
 **Watch out:** [HTMCK 7 Color LED Mask](https://www.aliexpress.com/item/1005006678225060.html) went up $3.30, to $16.49. Your margin is now $21.51 (54%).
+
+**Biggest drop:** [7 Colors LED Facial Mask](https://www.aliexpress.com/item/1005009570303095.html) is $1.83 cheaper, now $24.10, its lowest price so far.
 
 ## Prices
 
@@ -200,6 +209,7 @@ Stock cell: the number; "⚠️ N left" under 10; "❌ Sold out". The "Found ...
 
 ## Also changed
 
+- ⭐ **7 Colors LED Facial Mask**: $24.10 is its lowest price so far (was $25.40 on 18 Dec).
 - ⚠️ **7 Colors LED Facial Mask**: only 4 left.
 - 🚚 **Wireless mask with neck**: shipping went from free to $1.99.
 - 🎟️ **8 Colors mask**: new coupon, $6.00 off on $45.00.
@@ -211,9 +221,13 @@ Calls left this month: 959 of 1,000.
 
 **The summary line** counts every product once: went up, went down, or stayed the same, on `price`. A product gone, with no price, or whose variant could not be read counts as stayed the same. The date after "Since" is the date of the last check; when the last check was earlier today, write "Since the last check today".
 
-**Watch out:** when some products have a selling price, name the one whose margin fell the most, with its new margin (and "under your \$20 floor" when it is). Otherwise name the biggest rise ("**Biggest rise:** ..."), else the biggest drop ("**Biggest drop:** ..."). With no change at all: "No price changed since 19 December."
+**Watch out** names the price change that costs the user most: when a product with a selling price went up, the one of them whose margin fell the most, with its new margin (and "under your \$20 floor" when it is); otherwise the biggest rise in money ("**Biggest rise:** ... went up \$3.30, to \$16.49."). The line is left out when no price went up.
 
-**The Prices table** lists every product: rises first (biggest first), then drops (biggest first), then the rest. "Was" is the price at the last check, "Now" is bold when it changed. The "Margin" column shows only when at least one product has a selling price ("—" for the others); with none, that column is "Shipping". A margin under the floor gets 🔻. Every new-shopper price carries ¹, with the note under the table.
+**Biggest drop** names the product whose price fell the most in money, and ends with "its lowest price so far" when that product has the ⭐ line of "Also changed" today. The line is left out when no price went down.
+
+With no price change at all, one line takes the place of both: "No price changed since 19 December."
+
+**The Prices table** lists every product: rises first (biggest first), then drops (biggest first), then the rest. "Was" is the price at the last check, "Now" is bold when it changed. The "Margin" column shows only when at least one product has a selling price ("—" for the others); with none, that column is "Shipping". A margin under the floor gets 🔻. Every new-shopper price carries ¹, with the note under the table. A product that is gone from AliExpress comes last, with its last price under "Was", "Gone" under "Now" and "—" in the other cells.
 
 **Also changed** lists what else is new since the last check, one line each. Leave the section out when there is nothing.
 
@@ -221,6 +235,8 @@ Calls left this month: 959 of 1,000.
 |---|---|
 | 🔻 Margin under your floor | The margin is under `min_margin` and was not at the last check |
 | 🎯 Target reached | The price is at or under `target_price`, and was above it at the last check |
+| ⭐ Lowest price so far | Today's price is under every earlier price of the product, over three checks or more (today's included). With the lowest earlier price and its date |
+| ⏳ Sale ends | The tracked variant's `pricing.promotion_ends_at` (see "Sale") is set and at most 3 days away: "the price shown is a sale price until 28 Dec" |
 | ❌ Sold out / ✅ Back in stock | The tracked variant's stock went to 0 (or not available), or came back |
 | ⚠️ Low stock | Under 10 of the tracked variant left, and not at the last check |
 | 🗑️ Gone from AliExpress | The product answered "product not found" or "product not available" |
@@ -261,9 +277,11 @@ When the user asks for a daily check ("run this every morning at 8"):
 
 ## When something is in the way
 
-- **No Omkar Cloud tools in this chat.** The user connects Omkar Cloud once: Plugins (in Claude's sidebar) → AliExpress Dropshipping Tools by Omkar Cloud → Connect, and sign in with their Omkar Cloud account (new users can sign up there with Google). There is no API key to paste. When the plugin is connected but the tools are still missing, the user clicks **+** in the chat, opens Plugins, then Connectors, and turns omkar-cloud on. A free account at https://www.omkar.cloud/tools/aliexpress-scraper-api?utm_source=claude-skill&utm_campaign=aliexpress-price-tracker includes 1,000 calls a month, enough to check about 30 products every day.
+- **No Omkar Cloud tools in this chat.** The user connects Omkar Cloud once: Plugins (in Claude's sidebar) → AliExpress Dropshipping Tools by Omkar Cloud → Connect, and sign in with their Omkar Cloud account (new users can sign up there with Google). There is no API key to paste. When the plugin is connected but the tools are still missing, the user clicks **+** in the chat, opens Plugins, then Connectors, and turns omkar-cloud on. In Claude Code the same sign-in is `claude mcp login plugin:aliexpress-scraper:omkar-cloud`. Give these steps and the offer to run the check right after; a price said without AliExpress's data is a guess. A free account at https://www.omkar.cloud/tools/aliexpress-scraper-api?utm_source=claude-skill&utm_campaign=aliexpress-price-tracker includes 1,000 calls a month, enough to check about 30 products every day.
 - **"Product not found" or "product not available".** The listing is gone (not charged). Show it as 🗑️ in "Also changed", keep it on the watchlist, and ask the user whether to remove it or replace it.
+- **A product comes back with no price** (the tracked variant's `sale_price` is empty). AliExpress shows no price for it right now. Save the row with an empty price, show "No price shown" under "Now" and "Change", count it as stayed the same, and at the next check compare with its latest row that has a price.
 - **"Rate limit reached".** The call was refused and not charged. Send it again, five at most together.
+- **A call fails for another reason** (a 500, a timeout). It is not charged. Send it once more; if it fails again, add no row for that product today, count it as stayed the same, and name it under the report: "1 product could not be read today: ...".
 - **The search finds nothing.** Say so and ask for another keyword.
 - **The watchlist has more products than the plan has calls left.** Check the products the calls cover, in the watchlist's order, name the ones left out, and give the renewal date from the reply.
 - **The plan's calls are used up.** Say so, with the renewal date from the reply, and point to https://www.omkar.cloud/tools/aliexpress-scraper-api/pricing?utm_source=claude-skill&utm_campaign=aliexpress-price-tracker.

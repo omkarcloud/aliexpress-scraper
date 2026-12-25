@@ -1,6 +1,6 @@
 {
   "name": "omkarcloud-aliexpress",
-  "description": "Live AliExpress data for Claude from Omkar Cloud: dropshipping product research, supplier prices, stock and margins.",
+  "description": "Live web data for Claude from Omkar Cloud: AliExpress dropshipping product research, supplier prices, stock, shipping and margins.",
   "owner": {
     "name": "Omkar Cloud",
     "url": "https://www.omkar.cloud"
@@ -10,9 +10,9 @@
       "name": "aliexpress-scraper",
       "displayName": "AliExpress Dropshipping Tools by Omkar Cloud",
       "source": "./claude-plugin",
-      "description": "Find products worth dropshipping from AliExpress, scored from AliExpress's own sold counts, and track your AliExpress suppliers' prices, stock and margins every morning.",
+      "description": "Find products worth dropshipping from AliExpress, scored from AliExpress's own sold counts for the country your customers are in, and track your suppliers' prices every morning (what went up, what went down, what stayed the same, your margin, stock).",
       "category": "productivity",
-      "tags": ["aliexpress", "dropshipping", "product-research", "winning-products", "price-tracker", "supplier-monitoring", "ecommerce"]
+      "tags": ["aliexpress", "dropshipping", "product-research", "winning-products", "price-tracker", "price-alerts", "supplier-monitoring", "ecommerce"]
     }
   ]
 }

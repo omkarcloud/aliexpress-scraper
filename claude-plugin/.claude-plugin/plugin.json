@@ -1,8 +1,8 @@
 {
   "name": "aliexpress-scraper",
   "displayName": "AliExpress Dropshipping Tools by Omkar Cloud",
-  "description": "Two AliExpress jobs for dropshippers in Claude, on live AliExpress data. Product research: read about 240 best sellers in a niche for ten product ideas, judge each on page one of AliExpress (AliExpress's own sold counts, new listings selling, how many sellers already sell it, typical price and rating), then check the three best on their product page and in their 1, 2 and 3 star reviews. Price tracking: find the best-selling products for any keyword (or paste your suppliers' links) and get a report every morning: prices up or down, your margin, stock running out, shipping, Choice and coupon changes. 64 ship-to countries. Free plan included.",
-  "version": "1.1.1",
+  "description": "Two AliExpress jobs for dropshippers in Claude, on live AliExpress data. Product research: read about 240 best sellers in a niche for ten product ideas, judge each from page one of AliExpress for the country your customers are in (AliExpress's own sold counts, new listings selling, how many sellers already sell it, typical price and rating), show the ten listings you are up against for every idea that passes, then check the three best on their product page and in their low-star reviews. Price tracking: find the best-selling products for any keyword (or paste your suppliers' links) and get a report every morning (went up, went down, stayed the same, your margin, lowest price so far, stock running out, shipping, Choice and coupon changes). 64 ship-to countries. Free plan included.",
+  "version": "1.2.0",
   "author": {
     "name": "Omkar Cloud",
     "url": "https://www.omkar.cloud"
@@ -15,5 +15,5 @@
   "privacyPolicyUrl": "https://www.omkar.cloud/legal/privacy",
   "termsOfServiceUrl": "https://www.omkar.cloud/legal/terms",
   "license": "MIT",
-  "keywords": ["aliexpress", "dropshipping", "product-research", "winning-products", "price-tracker", "supplier-monitoring", "margin", "ecommerce"]
+  "keywords": ["aliexpress", "dropshipping", "product-research", "winning-products", "price-tracker", "price-monitoring", "price-alerts", "supplier-monitoring", "margin", "ecommerce"]
 }

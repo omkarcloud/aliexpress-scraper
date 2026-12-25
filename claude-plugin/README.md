@@ -15,17 +15,17 @@ A report from 25 December 2026, for shoppers in the US (5 of the 10 ideas):
 
 | Idea | Verdict | Sold (top 10) | Typical price | New listings selling | Sellers with sales |
 |---|---|---|---|---|---|
-| Elevated stainless steel cat bowl | 🟢 Worth testing | 66,063 | $4.45 | 3 | 30 of 60 |
-| Pet hair removal gloves | 🟡 Maybe | 241,015 | $5.21 | 9 | 45 of 60 |
-| Cat scratcher sofa protector | 🟡 Maybe | 114,852 | $3.99 | 3 | 53 of 60 |
-| Hanging door cat toy | 🟡 Maybe | 33,813 | $4.26 | 2 | 26 of 60 |
-| Cat litter mat | 🔴 Skip | 90,863 | $1.33 | 4 | 35 of 60 |
+| Flapping bird cat toy | 🟢 Worth testing | 68,601 | $6.05 | 3 | 27 of 60 |
+| Washable dog pee pad | 🟡 Maybe | 37,687 | $3.14 | 1 | 33 of 60 |
+| Sisal cat scratcher | 🟡 Maybe | 50,791 | $8.22 | 0 | 36 of 60 |
+| Stainless steel raised cat bowl | 🔴 Skip | 95,389 | $2.59 | 2 | 51 of 60 |
+| Cat litter mat | 🔴 Skip | 90,863 | $1.33 | 2 | 35 of 60 |
 
 Name a niche or your own product ideas. Claude works in three passes:
 
 1. **Wide.** It reads about 240 best sellers in the niche and picks ten product ideas.
 2. **Screen.** For each idea it reads page one of AliExpress (60 listings) and runs five checks (enough buyers, still rising, not every seller has it yet, a price that leaves room, buyers who like it) for a verdict. Before it starts, Claude asks which country your customers are in (recommending your own), then which numbers to judge by for it, with a recommended set for the kind of product, a stricter one, a looser one, or your own. The lowest price is set for you, in that country's currency. You can also set the numbers in your message: "price from 10 dollars, at least 50,000 sold".
-3. **Deep.** The three best ideas are checked on the product page of the listing to start with (price, bulk price, shipping, how fast orders really arrive, returns, store) and in its low-star reviews, grouped into what buyers complain about.
+3. **Deep.** Each of the three best ideas is checked in one call: the product page of the listing to start with (price, bulk price, shipping, how fast orders really arrive, returns, store), your cost per unit delivered and the price to sell at, a second search under other words to see whether the verdict holds, and its 1 to 3 star reviews, counted by what buyers complain about.
 
 You get a ranked table with a worth testing, maybe or skip verdict for all ten ideas, a best pick and two runners-up checked in depth with your cost per unit delivered and the price to sell at, and the ten listings you are up against, for those three and for every other idea that passes. Ads and packs are marked, so a pack of 26 is not read as one item, and a new-shopper price (a first-order price) is never used as your cost.
 
@@ -78,14 +78,14 @@ Works for 64 ship-to countries (US, UK, Germany, France, Canada, Australia, Braz
 
 ## Pricing
 
-One product research report takes 20 to 26 calls. Each product price-checked uses one call, so a daily check of 10 products takes about 300 calls a month.
+One product research report takes 17 calls (4 best-seller lists, 10 ideas screened, 3 checked in depth). Each product price-checked uses one call, so a daily check of 10 products takes about 300 calls a month.
 
 | Plan | Calls a month | Research reports a month | Products checked every day |
 |---|---|---|---|
-| Free | 1,000 | 38 to 50 | about 30 |
-| $16 a month | 3,000 | 115 to 150 | about 100 |
-| $48 a month | 15,000 | 575 to 750 | about 500 |
-| $148 a month | 75,000 | 2,880 to 3,750 | about 2,500 |
+| Free | 1,000 | about 58 | about 30 |
+| $16 a month | 3,000 | about 175 | about 100 |
+| $48 a month | 15,000 | about 880 | about 500 |
+| $148 a month | 75,000 | about 4,400 | about 2,500 |
 
 [See all plans](https://www.omkar.cloud/tools/aliexpress-scraper-api/pricing?utm_source=github&utm_medium=claude-plugin&utm_campaign=aliexpress-scraper)
 

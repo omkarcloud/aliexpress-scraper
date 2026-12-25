@@ -280,7 +280,7 @@ Next to it come `filters` (the page's own switches, ship-from countries, price r
     "sellers_with_sales": 30,
     "checks": {
       "demand": {"passed": false, "value": 7729, "needs": "20,000 or more sold in the top 10"},
-      "rising": {"passed": true, "value": 3, "needs": "3 or more listings from the last 12 months with 1,000+ sold"},
+      "rising": {"passed": true, "value": 3, "needs": "2 or more listings from the last 12 months with 1,000+ sold"},
       "room": {"passed": true, "value": 30, "needs": "fewer than 40 of the 60 listings with 100+ sold"},
       "price": {"passed": true, "value": 7.07, "needs": "a typical price of 3 or more USD"},
       "quality": {"passed": true, "value": 4.8, "needs": "a typical rating of 4.7 or more"}
@@ -288,7 +288,7 @@ Next to it come `filters` (the page's own switches, ship-from countries, price r
     "verdict": "skip",
     "fails": ["Demand (7,729 sold in the top 10, needs 20,000)"],
     "note": null,
-    "rules": {"top_10_sold": 20000, "rising_sold": 1000, "rising_listings": 3, "rising_months": 12, "sellers_sold": 100, "max_sellers": 40, "price_from": 3, "price_to": null, "rating": 4.7}
+    "rules": {"top_10_sold": 20000, "rising_sold": 1000, "rising_listings": 2, "rising_months": 12, "sellers_sold": 100, "max_sellers": 40, "price_from": 3, "price_to": null, "rating": 4.7}
   },
   "filters": {
     "switches": [

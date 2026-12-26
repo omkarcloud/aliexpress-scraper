@@ -28,9 +28,9 @@ It works across **64 ship-to countries** via `country_code` — results are loca
 
 - **Rated Excellent — 4.7 based on 37 reviews** on [Trustpilot](https://www.trustpilot.com/review/omkar.cloud). Our open source work is sponsored by [1000+ devs on GitHub](https://github.com/sponsors/omkarcloud).
 
-[![Try the AliExpress Scraper API free on RapidAPI — 1,000 calls/month](https://img.shields.io/badge/%E2%96%B6%20Try%20it%20on%20RapidAPI-1%2C000%20free%20calls%2Fmonth-brightgreen?style=for-the-badge&logo=rapidapi)](https://rapidapi.com/OmkarCloud/api/aliexpress-scraper-api1/pricing)
+[![Try the AliExpress Scraper API free, no sign-up](https://img.shields.io/badge/%E2%96%B6%20Try%20it%20now-No%20sign--up%20needed-brightgreen?style=for-the-badge)](https://www.omkar.cloud/tools/aliexpress-scraper-api/playground?utm_source=github&utm_medium=readme&utm_campaign=aliexpress-scraper-api&utm_content=try-it)
 
-[![Open the RapidAPI playground](https://img.shields.io/badge/Playground-Test%20every%20endpoint%20in%20one%20click-blue?style=for-the-badge)](https://rapidapi.com/OmkarCloud/api/aliexpress-scraper-api1/playground/apiendpoint_90ef7686-9aa2-44a6-b9a1-cf6c2ad40b96)
+[![Sign up free on Omkar Cloud, 1,000 calls every month](https://img.shields.io/badge/Sign%20up%20free-1%2C000%20calls%20every%20month-blue?style=for-the-badge)](https://www.omkar.cloud/auth/sign-up?redirect=/tools/aliexpress-scraper-api/playground&utm_source=github&utm_medium=readme&utm_campaign=aliexpress-scraper-api&utm_content=try-it-sign-up)
 
 The same scraper is also available on **Apify**: [![Run on Apify](https://img.shields.io/badge/Run%20on-Apify-blue)](https://apify.com/omkar-cloud/aliexpress-scraper)
 
@@ -39,7 +39,7 @@ The same scraper is also available on **Apify**: [![Run on Apify](https://img.sh
 One request to the product details API — here for a best-selling necklace:
 
 ```
-GET https://aliexpress-scraper-api1.p.rapidapi.com/product?product=3256809570114841
+GET https://aliexpress-scraper-api.omkar.cloud/aliexpress/v2/product?product=3256809570114841
 ```
 
 ```json
@@ -78,27 +78,26 @@ GET https://aliexpress-scraper-api1.p.rapidapi.com/product?product=3256809570114
 
 Add `country_code` to localize the product to any of 64 countries — prices come back in that country's currency automatically. `currency` and `language` switch either one, and `include_description=true` adds the seller's description as text.
 
-**[Run this exact request in the RapidAPI playground →](https://rapidapi.com/OmkarCloud/api/aliexpress-scraper-api1/playground/apiendpoint_90ef7686-9aa2-44a6-b9a1-cf6c2ad40b96)** — it comes prefilled; click **Test Endpoint** and the live JSON appears in the response pane.
+**[Run this exact request in the playground →](https://www.omkar.cloud/tools/aliexpress-scraper-api/playground?utm_source=github&utm_medium=readme&utm_campaign=aliexpress-scraper-api&utm_content=try-it)** It comes pre-filled: click **Get Live Data** and the live JSON appears next to it.
 
 ## ⚡ Try It in 60s
 
-The API is hosted on RapidAPI, so there is nothing to install and your key is injected for you.
+The API is hosted on Omkar Cloud, so there is nothing to install.
 
-1. [Subscribe to the free plan](https://rapidapi.com/OmkarCloud/api/aliexpress-scraper-api1/pricing) — 1,000 calls/month, no credit card.
-2. [Open the playground](https://rapidapi.com/OmkarCloud/api/aliexpress-scraper-api1/playground/apiendpoint_90ef7686-9aa2-44a6-b9a1-cf6c2ad40b96). Click **Test Endpoint** to see data.
-3. Change the parameters or pick another endpoint — all 4 have working example values.
-4. Copy the generated snippet (Python, Node.js, cURL, PHP, Java, C# and more) — your key and the host are already filled in.
+1. [Open the playground](https://www.omkar.cloud/tools/aliexpress-scraper-api/playground?utm_source=github&utm_medium=readme&utm_campaign=aliexpress-scraper-api&utm_content=try-it) and click **Get Live Data**. No sign-up needed.
+2. Change the parameters or pick another endpoint. All of them have working example values.
+3. [Sign up free](https://www.omkar.cloud/auth/sign-up?redirect=/tools/aliexpress-scraper-api/playground&utm_source=github&utm_medium=readme&utm_campaign=aliexpress-scraper-api&utm_content=try-it-sign-up) for 1,000 calls every month, no credit card.
+4. Open the **Code** tab and copy the code (Python, Node.js or cURL) into your project.
 
 ```python
 import requests
 
 # Scrape AliExpress product search results, live
 response = requests.get(
-    "https://aliexpress-scraper-api1.p.rapidapi.com/search",
+    "https://aliexpress-scraper-api.omkar.cloud/aliexpress/v2/search",
     params={"query": "rubber duck", "sort_by": "most_orders", "country_code": "US"},
     headers={
-        "x-rapidapi-key": "YOUR_RAPIDAPI_KEY",
-        "x-rapidapi-host": "aliexpress-scraper-api1.p.rapidapi.com",
+        "API-Key": "YOUR_API_KEY",
     },
 )
 
@@ -107,16 +106,16 @@ print(response.json())
 
 ## API Reference
 
-All endpoints are GET requests against `https://aliexpress-scraper-api1.p.rapidapi.com`, authenticated with your `x-rapidapi-key` header, returning JSON.
+All endpoints are GET requests against `https://aliexpress-scraper-api.omkar.cloud`, authenticated with your [API key](https://www.omkar.cloud/api-key) in the `API-Key` header, returning JSON.
 
 Add `country_code` to any request to localize results to one of [64 ship-to countries](#supported-countries) — **prices come back in that country's currency automatically**. Product Search and Product Details also take `currency` and `language`.
 
 ### Product Search
 
-▶ [Try it in the RapidAPI playground →](https://rapidapi.com/OmkarCloud/api/aliexpress-scraper-api1/playground/apiendpoint_ca71e1f7-cced-4b40-81c0-5cdf1322633b)
+▶ [Try it in the playground →](https://www.omkar.cloud/tools/aliexpress-scraper-api/product-search?utm_source=github&utm_medium=readme&utm_campaign=aliexpress-scraper-api&utm_content=api-reference)
 
 ```
-GET https://aliexpress-scraper-api1.p.rapidapi.com/search?query=rubber+duck
+GET https://aliexpress-scraper-api.omkar.cloud/aliexpress/v2/search?query=rubber+duck
 ```
 
 Real-time AliExpress product search with sorting and filters. Returns 60 products per page with `next`/`previous` pagination links.
@@ -327,10 +326,10 @@ Next to it come `filters` (the page's own switches, ship-from countries, price r
 
 ### Product Details
 
-▶ [Try it in the RapidAPI playground →](https://rapidapi.com/OmkarCloud/api/aliexpress-scraper-api1/playground/apiendpoint_90ef7686-9aa2-44a6-b9a1-cf6c2ad40b96)
+▶ [Try it in the playground →](https://www.omkar.cloud/tools/aliexpress-scraper-api/playground?utm_source=github&utm_medium=readme&utm_campaign=aliexpress-scraper-api&utm_content=api-reference)
 
 ```
-GET https://aliexpress-scraper-api1.p.rapidapi.com/product?product=3256809570114841
+GET https://aliexpress-scraper-api.omkar.cloud/aliexpress/v2/product?product=3256809570114841
 ```
 
 Real-time full product details. `product` accepts a product URL or a numeric ID — both the `1005…` and `3256…` ID forms work for any country; conversion is automatic. Returns 404 if the product does not exist.
@@ -572,10 +571,10 @@ Returns the product's pricing with discount (with the selected `sku_id`, `is_new
 
 ### Product Reviews
 
-▶ [Try it in the RapidAPI playground →](https://rapidapi.com/OmkarCloud/api/aliexpress-scraper-api1/playground/apiendpoint_c0f39c07-49c1-4a26-ae3a-82911bb1faef)
+▶ [Try it in the playground →](https://www.omkar.cloud/tools/aliexpress-scraper-api/get-product-reviews?utm_source=github&utm_medium=readme&utm_campaign=aliexpress-scraper-api&utm_content=api-reference)
 
 ```
-GET https://aliexpress-scraper-api1.p.rapidapi.com/reviews?product=1005008320757869
+GET https://aliexpress-scraper-api.omkar.cloud/aliexpress/v2/reviews?product=1005008320757869
 ```
 
 Every customer review of a product, 20 per page with `next`/`previous` links, plus the star breakdown, the tags buyers picked and how many reviews each filter holds.
@@ -660,10 +659,10 @@ Each review has the rating, text and translation, its `language`, the variant bo
 
 ### Product Questions
 
-▶ [Try it in the RapidAPI playground →](https://rapidapi.com/OmkarCloud/api/aliexpress-scraper-api1/playground/apiendpoint_c8bcb372-9b49-4037-bd77-25ae124ec60d)
+▶ [Try it in the playground →](https://www.omkar.cloud/tools/aliexpress-scraper-api/get-product-questions?utm_source=github&utm_medium=readme&utm_campaign=aliexpress-scraper-api&utm_content=api-reference)
 
 ```
-GET https://aliexpress-scraper-api1.p.rapidapi.com/questions?product=3256804853498073
+GET https://aliexpress-scraper-api.omkar.cloud/aliexpress/v2/questions?product=3256804853498073
 ```
 
 The product's customer Q&A, 20 per page: each question with the asker, date, followers, number of answers and the top answer (its `id`, author and date), with translations.
@@ -732,24 +731,24 @@ Add `country_code` to any request to localize results and return prices in that 
 
 | Plan | Price | Requests/Month |
 |------|-------|----------------|
-| Basic | $0 | 1,000 |
-| Pro | $16 | 20,000 |
-| Ultra | $48 | 100,000 |
-| Mega | $148 | 400,000 |
+| Free | $0 | 1,000 |
+| Starter | $16 | 3,000 |
+| Grow | $48 | 15,000 |
+| Scale | $148 | 75,000 |
 
 1 API call = 1 request. One search page, one full product, one page of reviews or one page of questions is a single request.
 
-Start on the free plan — [subscribe on RapidAPI →](https://rapidapi.com/OmkarCloud/api/aliexpress-scraper-api1/pricing). No credit card for the free tier; upgrade only when your volume grows.
+Start on the free plan — [sign up on Omkar Cloud →](https://www.omkar.cloud/auth/sign-up?redirect=/tools/aliexpress-scraper-api/playground&utm_source=github&utm_medium=readme&utm_campaign=aliexpress-scraper-api&utm_content=try-it-sign-up). No credit card for the free tier; upgrade only when your volume grows.
 
 ## FAQs
 
 ### Can I try the API before paying?
 
-Yes. [Subscribe to the free plan on RapidAPI](https://rapidapi.com/OmkarCloud/api/aliexpress-scraper-api1/pricing) — 1,000 calls a month, no credit card — and run any endpoint from the [playground](https://rapidapi.com/OmkarCloud/api/aliexpress-scraper-api1/playground/apiendpoint_90ef7686-9aa2-44a6-b9a1-cf6c2ad40b96). The response pane shows the live JSON instantly, and the free requests are enough to evaluate all four endpoints.
+Yes. Run any endpoint in the [playground](https://www.omkar.cloud/tools/aliexpress-scraper-api/playground?utm_source=github&utm_medium=readme&utm_campaign=aliexpress-scraper-api&utm_content=try-it), no sign-up needed. Then [sign up free](https://www.omkar.cloud/auth/sign-up?redirect=/tools/aliexpress-scraper-api/playground&utm_source=github&utm_medium=readme&utm_campaign=aliexpress-scraper-api&utm_content=try-it-sign-up) for 1,000 calls a month, no credit card. The response pane shows the live JSON instantly, and the free requests are enough to evaluate all four endpoints.
 
 ### How do I search AliExpress products?
 
-Call Product Search (`GET /search?query=rubber+duck`) with a keyword. It returns 60 products per page — id, title, link, images, rating, review and order counts, delivery days, ships-from, and pricing with discount — plus a `next` link to walk through every page. Refine with `sort_by`, `min_price`/`max_price`, `free_shipping`, `savings`, `four_star_and_up`, `choice`, `local_shipping` and `ship_from`.
+Call Product Search (`GET /aliexpress/v2/search?query=rubber+duck`) with a keyword. It returns 60 products per page — id, title, link, images, rating, review and order counts, delivery days, ships-from, and pricing with discount — plus a `next` link to walk through every page. Refine with `sort_by`, `min_price`/`max_price`, `free_shipping`, `savings`, `four_star_and_up`, `choice`, `local_shipping` and `ship_from`.
 
 ### Do I get every SKU variant and its price?
 
@@ -806,10 +805,8 @@ Email: [happy.to.help@omkar.cloud](mailto:happy.to.help@omkar.cloud?subject=AliE
 
 [![Email Us about AliExpress Scraper](https://raw.githubusercontent.com/omkarcloud/assets/master/images/ask-on-email.png)](mailto:happy.to.help@omkar.cloud?subject=AliExpress%20Scraper%20API%20Question)
 
-## Love It? Rate It! ⭐
+## Love It? Star It! ⭐
 
-From one developer to another: if the AliExpress Scraper API saved you time, please [rate it on RapidAPI](https://rapidapi.com/OmkarCloud/api/aliexpress-scraper-api1) and [star this repo](https://github.com/omkarcloud/aliexpress-scraper).
-
-Here's why it matters: most developers judge an API by its rating before subscribing. Your rating helps the next developer — someone deciding whether the AliExpress data here is real and reliable — subscribe with confidence.
+From one developer to another: if the AliExpress Scraper API saved you time, please [star this repo](https://github.com/omkarcloud/aliexpress-scraper).
 
 It takes only 1 second, and means the world to me.

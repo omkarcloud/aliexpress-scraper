@@ -136,13 +136,13 @@ Real-time AliExpress product search with sorting and filters. Returns 60 product
 | `ship_from` | No | — | Only products that ship from this country, as a two-letter code (`US`, `CN`, `UK`, `DE`, `EU`, …). The reply's `filters.ship_from` lists the countries AliExpress offers for your search. |
 | `currency` | No | the country's own | Currency of every price, e.g. `EUR`. 49 currencies, and any country can be priced in any of them. |
 | `language` | No | `en` | Language of titles, tags and sold labels: `en`, `es`, `fr`, `de`, `it`, `pt`, `nl`, `pl`, `tr`, `ja`, `ko`, `ar`, `he`, `ru`, `th`, `uk`. |
-| `rules` | No | — | Your own thresholds for the `summary` verdict, as `name:number` pairs, e.g. `top_10_sold:50000,price_from:10`. Names: `top_10_sold`, `rising_sold`, `rising_listings`, `rising_months`, `sellers_sold`, `max_sellers`, `price_from`, `price_to`, `rating`. |
+| `rules` | No | — | Your own thresholds for the `summary` verdict, as `name:number` pairs, e.g. `top_10_sold:50000,price_from:10`. Names: `top_10_sold`, `sellers_sold`, `max_sellers`, `price_from`, `price_to`, `rating`. |
 
 Each result has the rating with `reviews_count`, `orders_count` with AliExpress's own `orders_label` ("2K+ sold"), `tags`, and `pricing` with `original_price`, `sku_id` and `is_new_shopper_price` (true when the price is a first-order price for new shoppers). A pack also carries `pricing.pieces_count` and `pricing.price_per_piece`: a 26-piece pack at $7.64 reads as $0.29 a piece, not as a $7.64 item. Without `currency`, `country_code=US` is always priced in USD.
 
 Flags say what a listing is without reading its tags: `is_sponsored` (an ad), `is_choice`, `is_free_shipping`, `is_local_shipping`, `is_on_sale`, `is_super_deal`, `is_brand_plus`, `is_fashion_plus` and `is_free_gift`. Delivery comes as `ship_from`, `min_delivery_days` / `max_delivery_days` and the estimated dates. You also get `store_name`, `company_name`, `variant_images` and `canonical_id` (the `1005…` id Product Details answers with). A result links to `www.aliexpress.us` for the US and to `www.aliexpress.com` for every other country.
 
-Every answer also has a `summary` of the page (made for page 1 sorted by `most_orders`): `top_10` (total sold, median / min / max price, median rating, the ten listings), `rising` (recent listings that already sell), `checks` (demand, rising, room, price, quality: `passed`, `value`, `needs`), `verdict` (`worth_testing`, `maybe` or `skip`), `fails` (one line per failed check), `note` and the `rules` used.
+Every answer also has a `summary` of the page (made for page 1 sorted by `most_orders`): `top_10` (total sold, median / min / max price, median rating, the ten listings), `score` (0 to 100, with `score_parts`: the points of demand, room and price, and `score_lines`: the lines of the verdict), `checks` (demand, room, price: `passed`, `value`, `needs`), `verdict` (`worth_testing` at 70 points or more with all three checks passed, `skip` under 50 points or when the top 10 sold under half of `top_10_sold`, `maybe` in between), `verdict_reason` (what decided a `maybe` or a `skip`), `fails` (one line per failed check), `note` and the `rules` used.
 
 Next to it come `filters` (the page's own switches, ship-from countries, price ranges, categories and attributes for your search), `promotion` (the sale running on AliExpress and when it ends) and `result_type` (`normal_result`, or `few_result` when AliExpress found little).
 
@@ -275,20 +275,27 @@ Next to it come `filters` (the page's own switches, ship-from countries, price r
   ],
   "summary": {
     "listings_read": 60,
-    "top_10": {"sold": 7729, "median_price": 7.07, "median_rating": 4.8, "min_price": 2.55, "max_price": 12.19, "new_shopper_prices": 3, "choice": 7, "listings": ["…"]},
-    "rising": {"count": 3, "since": "2025-12-23", "listings": ["…"]},
+    "top_10": {"sold": 9267, "median_price": 6.46, "median_rating": 4.8, "min_price": 0.33, "max_price": 12.25, "new_shopper_prices": 4, "choice": 9, "shared": 1, "on_topic": 10, "listings": ["…"]},
     "sellers_with_sales": 30,
+    "start_listing": {"position": 6, "id": "3256810554614749", "why": "the most sold of the top 10 rated 4.7 or more with a price inside the range, near the typical price", "alternates": ["3256811633966944", "3256810494090204"]},
+    "is_mixed_page": false,
+    "score": 43,
+    "score_parts": {
+      "demand": {"points": 9, "of": 40, "none_at": 5000, "all_at": 80000},
+      "room": {"points": 22, "of": 30, "none_at": 60, "all_at": 20},
+      "price": {"points": 12, "of": 30, "none_at": 3, "all_at": 12}
+    },
+    "score_lines": {"worth_testing": 70, "maybe": 50, "least_sold": 10000},
     "checks": {
-      "demand": {"passed": false, "value": 7729, "needs": "20,000 or more sold in the top 10"},
-      "rising": {"passed": true, "value": 3, "needs": "2 or more listings from the last 12 months with 1,000+ sold"},
+      "demand": {"passed": false, "value": 9267, "needs": "20,000 or more sold in the top 10"},
       "room": {"passed": true, "value": 30, "needs": "fewer than 40 of the 60 listings with 100+ sold"},
-      "price": {"passed": true, "value": 7.07, "needs": "a typical price of 3 or more USD"},
-      "quality": {"passed": true, "value": 4.8, "needs": "a typical rating of 4.7 or more"}
+      "price": {"passed": true, "value": 6.46, "needs": "a typical price of 3 or more USD"}
     },
     "verdict": "skip",
-    "fails": ["Demand (7,729 sold in the top 10, needs 20,000)"],
+    "verdict_reason": "The top 10 sold 9,267, under 10,000: a skip whatever the score",
+    "fails": ["Demand (9,267 sold in the top 10, needs 20,000)"],
     "note": null,
-    "rules": {"top_10_sold": 20000, "rising_sold": 1000, "rising_listings": 2, "rising_months": 12, "sellers_sold": 100, "max_sellers": 40, "price_from": 3, "price_to": null, "rating": 4.7}
+    "rules": {"top_10_sold": 20000, "sellers_sold": 100, "max_sellers": 40, "price_from": 3, "price_to": null, "rating": 4.7}
   },
   "filters": {
     "switches": [

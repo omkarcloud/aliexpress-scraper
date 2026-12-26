@@ -1,8 +1,8 @@
 {
   "name": "aliexpress-scraper",
   "displayName": "AliExpress Dropshipping Tools by Omkar Cloud",
-  "description": "Two AliExpress jobs for dropshippers in Claude, on live AliExpress data. Product research: read about 240 best sellers in a niche for ten product ideas, judge each from page one of AliExpress for the country your customers are in (AliExpress's own sold counts, new listings selling, how many sellers already sell it, typical price and rating), show the ten listings you are up against for every idea that passes, then check the three best in depth, one call each: the product page, your cost per unit delivered, a second search and what buyers complain about in the low-star reviews. Price tracking: find the best-selling products for any keyword (or paste your suppliers' links) and get a report every morning (went up, went down, stayed the same, your margin, lowest price so far, stock running out, shipping, Choice and coupon changes). 64 ship-to countries. Free plan included.",
-  "version": "1.3.1",
+  "description": "Two AliExpress jobs for dropshippers in Claude, on live AliExpress data. Product research: read about 240 best sellers in a niche for ten product ideas, score each out of 100 from page one of AliExpress for the country your customers are in (what its top listings sold, how many sellers already sell it, its typical price), then check the three best in depth, one call each: a year of reviews counted by month to tell whether the product sells more or less now, the listing to buy from, your cost per unit delivered, the price to sell at and your profit per sale, what buyers love and what they complain about, with ad angle ideas for the best pick. Price tracking: find the best-selling products for any keyword (or paste your suppliers' links) and get a report every morning (went up, went down, stayed the same, your margin, lowest price so far, stock running out, shipping, Choice and coupon changes). 64 ship-to countries. Free plan included.",
+  "version": "1.4.0",
   "author": {
     "name": "Omkar Cloud",
     "url": "https://www.omkar.cloud"

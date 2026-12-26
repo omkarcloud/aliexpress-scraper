@@ -8,26 +8,28 @@ Two AliExpress jobs for dropshippers in Claude, on live AliExpress data:
 ## Product research
 
 ```
-Find me a product to dropship from AliExpress in pet supplies.
+Find me a winning product to dropship in pet supplies.
 ```
 
-A report from 25 December 2026, for shoppers in the US (5 of the 10 ideas):
+A report from 26 December 2026, for shoppers in the US (5 of the 10 ideas):
 
-| Idea | Verdict | Sold (top 10) | Typical price | New listings selling | Sellers with sales |
+| Idea | Score | Sold (top 10) | Typical price | Sellers with sales | Trend |
 |---|---|---|---|---|---|
-| Flapping bird cat toy | 🟢 Worth testing | 68,601 | $6.05 | 3 | 27 of 60 |
-| Washable dog pee pad | 🟡 Maybe | 37,687 | $3.14 | 1 | 33 of 60 |
-| Sisal cat scratcher | 🟡 Maybe | 50,791 | $8.22 | 0 | 36 of 60 |
-| Stainless steel raised cat bowl | 🔴 Skip | 95,389 | $2.59 | 2 | 51 of 60 |
-| Cat litter mat | 🔴 Skip | 90,863 | $1.33 | 2 | 35 of 60 |
+| LED pet nail clipper | 🟢 86 | 43,326 | $13.26 | 27 of 60 | ➡️ +17% |
+| Cat window hammock | 🟢 81 | 21,356 | $12.26 | 16 of 60 | ➡️ −33% |
+| Pet stairs | 🟡 72 | 11,358 | $26.19 | 15 of 60 | 📈 +162% |
+| Sisal cat scratcher | 🟡 64 | 33,307 | $8.20 | 34 of 60 | not checked |
+| Cat scratch mat | 🔴 45 | 104,717 | $3.99 | 58 of 60 | not checked |
+
+The best pick came with its numbers: $16.65 delivered, sell at $49.95, $33.30 a sale before ads.
 
 Name a niche or your own product ideas. Claude works in three passes:
 
 1. **Wide.** It reads about 240 best sellers in the niche and picks ten product ideas.
-2. **Screen.** For each idea it reads page one of AliExpress (60 listings) and runs five checks (enough buyers, still rising, not every seller has it yet, a price that leaves room, buyers who like it) for a verdict. Before it starts, Claude asks which country your customers are in (recommending your own), then which numbers to judge by for it, with a recommended set for the kind of product, a stricter one, a looser one, or your own. The lowest price is set for you, in that country's currency. You can also set the numbers in your message: "price from 10 dollars, at least 50,000 sold".
-3. **Deep.** Each of the three best ideas is checked in one call: the product page of the listing to start with (price, bulk price, shipping, how fast orders really arrive, returns, store), your cost per unit delivered and the price to sell at, a second search under other words to see whether the verdict holds, and its 1 to 3 star reviews, counted by what buyers complain about.
+2. **Score.** For each idea it reads page one of AliExpress (60 listings) and scores it out of 100: demand (what the top 10 listings have sold), competition (how many sellers already sell it) and price (enough room for shipping and ads). Before it starts, Claude asks which country your customers are in (recommending your own), then which numbers to judge by for it, with a recommended set for the kind of product, a stricter one, a looser one, or your own. The lowest price is set for you, in that country's currency. You can also set the numbers in your message: "price from 10 dollars, at least 50,000 sold".
+3. **Deep.** Each of the three best ideas is checked in one call: a year of its reviews counted by month, to tell whether it sells more or less now than a quarter ago; the listing to buy from (price, bulk price, shipping, how fast orders really arrive, returns, store); your cost per unit delivered, the price to sell at and your profit per sale before ads; what buyers love about it; and what they complain about in its 1 to 3 star reviews.
 
-You get a ranked table with a worth testing, maybe or skip verdict for all ten ideas, a best pick and two runners-up checked in depth with your cost per unit delivered and the price to sell at, and the ten listings you are up against, for those three and for every other idea that passes. Ads and packs are marked, so a pack of 26 is not read as one item, and a new-shopper price (a first-order price) is never used as your cost.
+You get a ranked table with a score and a worth testing, maybe or skip verdict for all ten ideas, and a best pick and two runners-up checked in depth: the trend, the ten listings you are up against, your numbers, what buyers love and complain about, and ad angle ideas for the best pick. Ads and packs are marked, so a pack of 26 is not read as one item, and a new-shopper price (a first-order price) is never used as your cost.
 
 ## Price tracking
 
@@ -65,7 +67,7 @@ claude mcp login plugin:aliexpress-scraper:omkar-cloud
 
 Say to Claude:
 
-- `Find me a product to dropship from AliExpress in pet supplies.`
+- `Find me a winning product to dropship in pet supplies.`
 - `Is a cat water fountain worth dropshipping? My customers are in Germany.`
 - `Find me a product to dropship in kitchen for the UK, price from 10 pounds, at least 30,000 sold.`
 - `Compare these ideas: posture corrector, car phone holder, cat water fountain.`
@@ -78,7 +80,7 @@ Works for 64 ship-to countries (US, UK, Germany, France, Canada, Australia, Braz
 
 ## Pricing
 
-One product research report takes 17 calls (4 best-seller lists, 10 ideas screened, 3 checked in depth). Each product price-checked uses one call, so a daily check of 10 products takes about 300 calls a month.
+One product research report takes 17 calls (4 best-seller lists, 10 ideas scored, 3 checked in depth). Each product price-checked uses one call, so a daily check of 10 products takes about 300 calls a month.
 
 | Plan | Calls a month | Research reports a month | Products checked every day |
 |---|---|---|---|
@@ -93,7 +95,7 @@ One product research report takes 17 calls (4 best-seller lists, 10 ideas screen
 
 | File | What it does |
 |---|---|
-| `skills/aliexpress-product-research/SKILL.md` | Product research: the three passes, the checks, the verdicts and the report layout |
+| `skills/aliexpress-product-research/SKILL.md` | Product research: the three passes, the score, the trend, the verdicts and the report layout |
 | `skills/aliexpress-price-tracker/SKILL.md` | Price tracking: the steps, the margin and the report layout Claude follows |
 | `.mcp.json` | Connects Claude to the Omkar Cloud AliExpress data |
 

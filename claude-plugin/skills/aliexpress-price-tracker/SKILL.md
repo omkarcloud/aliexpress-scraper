@@ -23,7 +23,7 @@ Everything lives in an `aliexpress-price-tracker/` folder in this chat's working
 - `country` is the ship-to country's 2-letter code (`US`, `GB`, `DE`, ...): where the user's customers are. Take the first that applies: the country the user names ("ship to the UK", "for my German store"); the country this chat already works with (a product research run in this chat, a watchlist row); else `US`. It is not asked. When it is `US` only because nothing was said, the first report says so in one line (see "The report").
 - `currency` is empty for the ship-to country's own currency. When the user asks for another one ("ship to the US, prices in euros"), it holds its code (`EUR`). A watchlist saved without this column has none: read it as empty.
 - `name` is a short name written once when the product is added: brand or kind and model, under 40 characters, no commas.
-- `variant_sku` / `variant_label`: the variant tracked (see "The tracked variant").
+- `variant_sku` / `variant_label`: the variant tracked (see "The tracked variant"). When the user picks a variant that has no label on AliExpress, `variant_label` is the user's own word for it ("the \$4.45 one"), so its rows can be told apart. For the same reason, a variant that takes the place of another one with the same label (both empty, or one label on two variants) gets a word of its own, with its price that day when nobody gave one ("the \$4.45 one").
 - `sell_price`, `min_margin`, `target_price` are optional, from the user. `min_margin` is an amount (`20`) or a percent (`30%`).
 - `price` is the price everyone pays, empty when AliExpress shows only a new-shopper price (see "The price"). `new_shopper_price` holds the new-shopper price when AliExpress shows one, else is empty.
 - **A row with a `new_shopper_price` has no price everyone pays, whatever its `price` says**: an older version of this skill saved the crossed-out price there. Read that row's `price` and `cost` as empty.
@@ -69,7 +69,7 @@ Everything lives in an `aliexpress-price-tracker/` folder in this chat's working
 
    **Each product checked uses one call of the user's plan**: 10 products use 10 calls. There is no bulk call. A product that answers "product not found" or "product not available" is not charged. The reply ends with the calls left this month.
 
-3. **Compare** each product with its latest earlier row in `price-history.csv`, and its price with its last known price. When that row, or the last known price, is in another currency than today's, there is nothing to compare: treat today as the product's first check. A new-shopper price is never compared (see "The price").
+3. **Compare** each product with its latest earlier row in `price-history.csv`, and its price with its last known price. When that row is in another currency than today's, there is nothing to compare: treat today as the product's first check. A new-shopper price is never compared (see "The price").
 
 4. **Append** one row per product to `price-history.csv`. Earlier rows stay as they are.
 
@@ -202,7 +202,7 @@ Calls left this month: 989 of 1,000.
 ```markdown
 # AliExpress price report: 20 December 2026
 
-**10 products checked** on AliExpress US. Since 19 December: 🔴 **2 went up** · 🟢 **1 went down** · ⚪ **6 stayed the same** · ¹ **1 not compared**
+**10 products checked** on AliExpress US. Since 19 December: 🔴 **2 went up** · 🟢 **1 went down** · ⚪ **6 stayed the same** · 🔵 **1 not compared**
 
 **Watch out:** [HTMCK 7 Color LED Mask](https://www.aliexpress.com/item/1005006678225060.html) went up $3.30, to $16.49. Your margin is now $21.51 (54%).
 
@@ -215,7 +215,7 @@ Calls left this month: 989 of 1,000.
 | [HTMCK 7 Color LED Mask](https://www.aliexpress.com/item/1005006678225060.html) | $13.19 | **$16.49** | 🔴 +$3.30 (+25%) | $21.51 (54%) | 210 |
 | [7 Colors LED Facial Mask](https://www.aliexpress.com/item/1005009570303095.html) | $25.93 | **$24.10** | 🟢 -$1.83 (-7%) | — | ⚠️ 4 left |
 | [8 Colors LED Face & Neck Mask](https://www.aliexpress.com/item/1005007805753049.html) | $64.89 | $64.89 | ⚪ Same | $93.11 (58%) | 40 |
-| [7 Colors Wireless Mask with Neck](https://www.aliexpress.com/item/1005012076874871.html) | $26.49 | $19.87 ¹ | ¹ Not compared | — | 12 |
+| [7 Colors Wireless Mask with Neck](https://www.aliexpress.com/item/1005012076874871.html) | $26.49 | $19.87 ¹ | 🔵 Not compared | — | 12 |
 
 ## Also changed
 
@@ -238,7 +238,7 @@ Calls left this month: 959 of 1,000.
 
 With no price change at all, one line takes the place of both: "No price changed since 19 December." (with products not compared: "None of the 8 prices I could compare changed since 19 December.")
 
-**The Prices table** lists every product: rises first (biggest first), then drops (biggest first), then the ones that stayed the same, then the ones not compared. "Was" is the last known price, "Now" is bold when it changed. The "Margin" column shows only when at least one product has a selling price ("—" for the others); with none, that column is "Shipping". A margin under the floor gets 🔻. A product with a new-shopper price today shows its last known price under "Was" ("—" with none), the new-shopper price with ¹ under "Now" and "¹ Not compared" under "Change", with the ¹ note under the table. One with no known price to compare with has "—" under "Was" and "First price" under "Change"; a product added today is the exception: it has no row yet, only its ➕ line in "Also changed". A product that is gone from AliExpress comes last, with its last known price under "Was" ("—" with none), "Gone" under "Now" and "—" in the other cells.
+**The Prices table** lists every product: rises first (biggest first), then drops (biggest first), then the ones that stayed the same, then the ones not compared. "Was" is the last known price, "Now" is bold when it changed. The "Margin" column shows only when at least one product has a selling price ("—" for the others); with none, that column is "Shipping". A margin under the floor gets 🔻. A product with a new-shopper price today shows its last known price under "Was" ("—" with none), the new-shopper price with ¹ under "Now" and "🔵 Not compared" under "Change", with the ¹ note under the table. One with no known price to compare with has "—" under "Was" and "🔵 First price" under "Change"; a product added today is the exception: it has no row yet, only its ➕ line in "Also changed". A product that is gone from AliExpress comes last, with its last known price under "Was" ("—" with none), "Gone" under "Now" and "—" in the other cells.
 
 **Also changed** lists what else is new since the last check, one line each. Leave the section out when there is nothing.
 

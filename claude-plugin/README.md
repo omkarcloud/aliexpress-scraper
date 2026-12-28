@@ -45,7 +45,7 @@ The first report from 25 December 2026 (3 of the 10 products):
 | Wireless 7 Color LED Mask | — | $19.69 | Free | 5–13 days | ⚠️ 3 left |
 | 7 Color LED Mask with Neck | Only mask nobox | $36.79 | Free | 7–18 days | 994 |
 
-From the next check on, every report shows each product's old price, new price and change, your margin (tell Claude what you sell it for), stock, and what else moved: its lowest price so far, low stock, sold out, back in stock, shipping, Choice, coupons, or a target price reached. New-shopper prices are marked, and your margin always uses the regular price. Say "Run this every morning at 8." to get it daily.
+From the next check on, every report shows each product's old price, new price and change, your margin (tell Claude what you sell it for), stock, and what else moved: its lowest price so far, low stock, sold out, back in stock, shipping, Choice, coupons, or a target price reached. A new-shopper price (only for first-time buyers) is marked, and never counted as a rise, a drop or your cost. Say "Run this every morning at 8." to get it daily.
 
 ## Install
 

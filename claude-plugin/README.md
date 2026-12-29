@@ -2,8 +2,8 @@
 
 Two AliExpress jobs for dropshippers in Claude, on live AliExpress data:
 
-- **Product research.** Claude finds products worth dropshipping from AliExpress, scored from AliExpress's own sold counts, for the country your customers are in.
-- **Price tracking.** Claude finds the best-selling AliExpress products for any keyword (or takes your suppliers' links), checks their prices every morning, and tells you what changed and what it does to your margin.
+- **Product research.** Claude finds products worth dropshipping from AliExpress, scored from AliExpress's own sold counts, for the country your customers are in. [Watch the video](https://www.youtube.com/watch?v=B8jW91_Gt4o) (4 min).
+- **Price tracking.** Claude finds the best-selling AliExpress products for any keyword (or takes your suppliers' links), checks their prices every morning, and tells you what changed and what it does to your margin. [Watch the video](https://www.youtube.com/watch?v=zqdRw_hBmvo) (2 min).
 
 ## Product research
 
@@ -11,17 +11,17 @@ Two AliExpress jobs for dropshippers in Claude, on live AliExpress data:
 Find me a winning product to dropship in pet supplies.
 ```
 
-A report from 26 December 2026, for shoppers in the US (5 of the 10 ideas):
+The report from the video (26 December 2026, for shoppers in the US, 5 of the 10 ideas):
 
 | Idea | Score | Sold (top 10) | Typical price | Sellers with sales | Trend |
 |---|---|---|---|---|---|
-| LED pet nail clipper | 🟢 86 | 43,326 | $13.26 | 27 of 60 | ➡️ +17% |
 | Cat window hammock | 🟢 81 | 21,356 | $12.26 | 16 of 60 | ➡️ −33% |
-| Pet stairs | 🟡 72 | 11,358 | $26.19 | 15 of 60 | 📈 +162% |
-| Sisal cat scratcher | 🟡 64 | 33,307 | $8.20 | 34 of 60 | not checked |
-| Cat scratch mat | 🔴 45 | 104,717 | $3.99 | 58 of 60 | not checked |
+| LED pet nail clipper | 🟢 86 | 43,326 | $13.26 | 27 of 60 | ➡️ −8% |
+| Dog stairs for bed | 🟡 71 | 10,932 | $26.19 | 15 of 60 | 📈 +162% |
+| Sisal cat scratcher | 🟡 63 | 33,307 | $8.20 | 35 of 60 | not checked |
+| Dog treat pouch | 🔴 42 | 27,470 | $3.09 | 37 of 60 | not checked |
 
-The best pick came with its numbers: $16.65 delivered, sell at $49.95, $33.30 a sale before ads.
+The best pick, the cat window hammock, came with its numbers: $11.64 delivered, sell at $34.92, $23.28 a sale before ads.
 
 Name a niche or your own product ideas. Claude works in three passes:
 

@@ -34,6 +34,69 @@ It works across **64 ship-to countries** via `country_code` — results are loca
 
 The same scraper is also available on **Apify**: [![Run on Apify](https://img.shields.io/badge/Run%20on-Apify-blue)](https://apify.com/omkar-cloud/aliexpress-scraper)
 
+## 🏆 Find Winning Products to Dropship with Claude
+
+[![How to Find Winning Products for Dropshipping with Claude (video)](https://raw.githubusercontent.com/omkarcloud/aliexpress-scraper/master/aliexpress-product-research-video.jpg)](https://www.youtube.com/watch?v=B8jW91_Gt4o)
+
+Ask Claude:
+
+```
+Find me a winning product to dropship in pet supplies. I sell to the United States.
+```
+
+About two minutes later, you get 10 ideas scored out of 100 from AliExpress's own sold counts. From the video (5 of the 10):
+
+| Idea | Score | Sold (top 10) | Typical price | Sellers with sales | Trend |
+|---|---|---|---|---|---|
+| Cat window hammock | 🟢 81 | 21,356 | $12.26 | 16 of 60 | ➡️ −33% |
+| LED pet nail clipper | 🟢 86 | 43,326 | $13.26 | 27 of 60 | ➡️ −8% |
+| Dog stairs for bed | 🟡 71 | 10,932 | $26.19 | 15 of 60 | 📈 +162% |
+| Sisal cat scratcher | 🟡 63 | 33,307 | $8.20 | 35 of 60 | not checked |
+| Dog treat pouch | 🔴 42 | 27,470 | $3.09 | 37 of 60 | not checked |
+
+The three best ideas are checked in depth: whether their reviews are growing, your cost delivered, the price to sell at, your profit per sale, and what buyers love and complain about.
+
+## 📉 Track AliExpress Prices Every Morning with Claude
+
+[![Claude Scheduled Tasks: Track AliExpress Prices Daily (video)](https://raw.githubusercontent.com/omkarcloud/aliexpress-scraper/master/aliexpress-price-tracker-video.jpg)](https://www.youtube.com/watch?v=zqdRw_hBmvo)
+
+Ask Claude:
+
+```
+Find the 10 best-selling LED face masks on AliExpress and track their prices.
+```
+
+```
+Run this every morning at 8.
+```
+
+Every morning you see what went up, what went down, your margin and what is almost sold out. From a report of 27 December 2026 on 10 pet products (3 of the 10):
+
+| Product | Was | Now | Change | Margin | Stock |
+|---|---|---|---|---|---|
+| LED pet nail clipper | $16.65 | $22.05 | 🔴 +$5.40 (+32%) | 🔻 $17.94 (45%) | 49 |
+| Sisal cat scratcher with ball | $7.15 | $4.33 | 🟢 −$2.82 (−39%) | — | 692 |
+| Dog stairs, 2 steps | $16.69 | $16.69 | ⚪ Same | — | ⚠️ 3 left |
+
+## ⚡ Install Both Skills (Free, 1 Minute)
+
+Both skills come in one plugin. You get 1,000 free calls a month, no credit card needed.
+
+**In the Claude app** (web or desktop):
+
+1. Go to **Plugins → Add → Add marketplace**.
+2. Type `omkarcloud/aliexpress-scraper`, select it, and click **Sync**.
+3. Open the **AliExpress Dropshipping Tools by Omkar Cloud** plugin, add it, and click **Connect**.
+4. Sign up to Omkar Cloud with Google and click **Allow**.
+
+**In Claude Code:**
+
+```bash
+claude plugin marketplace add omkarcloud/aliexpress-scraper
+claude plugin install aliexpress-scraper@omkarcloud-aliexpress
+claude mcp login plugin:aliexpress-scraper:omkar-cloud
+```
+
 ## Example: AliExpress Product Data in One Request
 
 One request to the product details API — here for a best-selling necklace:
